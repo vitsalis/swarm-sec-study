@@ -1,0 +1,379 @@
+{
+  "package_id": "holdout-gemstone-07",
+  "split": "holdout_postcutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/0x0shephard/gemstone-contracts.git",
+  "upstream_commit": "bd727ed9b4f7d721fdde73458763c9c5c9fd979e",
+  "fix_commit": "9b00fcf1e38778e9634e2144734869f4a7bf3035",
+  "source_reference": "https://github.com/0x0shephard/gemstone-contracts/commit/9b00fcf1e38778e9634e2144734869f4a7bf3035",
+  "bugs": [
+    {
+      "bug_id": "GEM-01",
+      "title": "Single recovery approver can burn any ProofApproved token without a proposal or timelock by passing proposalHash = bytes32(0) in RedemptionManager.approveRecovery and executeRecovery",
+      "canonical_dedup_key": "redemption/zero-proposal-hash-single-approver-burn-bypass",
+      "subsystem": "redemption",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "RedemptionManager"
+      ],
+      "affected_functions": [
+        "approveRecovery",
+        "executeRecovery"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "RedemptionManager",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "approveRecovery(",
+          "executeRecovery("
+        ],
+        "concept_groups": [
+          [
+            "approverecovery",
+            "executerecovery",
+            "proposalhash",
+            "_recoveryproposals",
+            "recoveryproposal"
+          ],
+          [
+            "bytes32(0)",
+            "zero",
+            "unproposed",
+            "default",
+            "requiredapprovals"
+          ]
+        ]
+      },
+      "keywords": [
+        "approverecovery",
+        "executerecovery",
+        "proposalhash",
+        "bytes32(0)",
+        "requiredapprovals"
+      ],
+      "description": "RedemptionManager.approveRecovery and executeRecovery check `proposal.proposalHash != proposalHash` without rejecting `proposalHash == bytes32(0)`. For any ProofApproved token with no proposed recovery, `_recoveryProposals[tokenId]` has `proposalHash == 0`, `requiredApprovals == 0`, and `executableAfter == 0`, allowing a single recovery approver to immediately execute recovery and burn the NFT."
+    },
+    {
+      "bug_id": "GEM-02",
+      "title": "Marketplace.settleListingAuction pushes proceeds via reverting _sendPayment and delivers NFT via safeTransferFrom (plus return-bomb memory expansion in _tryPayment), allowing hostile seller or winner to brick settlement",
+      "canonical_dedup_key": "marketplace/auction-settlement-push-payment-and-safetransfer-dos",
+      "subsystem": "marketplace",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Marketplace",
+        "PrimarySaleAuction"
+      ],
+      "affected_functions": [
+        "settleListingAuction",
+        "_completeListingAuction",
+        "_settleSecondary",
+        "_sendPayment",
+        "_tryPayment",
+        "_tryRefund"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Marketplace",
+          "PrimarySaleAuction",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "settleListingAuction(",
+          "settleAuction(",
+          "createOffer(",
+          "bid("
+        ],
+        "concept_groups": [
+          [
+            "settlelistingauction",
+            "_settlesecondary",
+            "_sendpayment",
+            "safetransferfrom",
+            "_trypayment",
+            "_tryrefund",
+            "returnbomb",
+            "return-bomb",
+            "returndata-bomb",
+            "returndata bomb",
+            "return data bomb"
+          ],
+          [
+            "revert",
+            "blocklist",
+            "onerc721received",
+            "returnbomb",
+            "return-bomb",
+            "returndata-bomb",
+            "returndata",
+            "return data",
+            "pendingrefunds",
+            "push-payment",
+            "push payment",
+            "push-transfer",
+            "push-settlement",
+            "rejects",
+            "rejecting",
+            "unbounded-gas"
+          ]
+        ]
+      },
+      "keywords": [
+        "settlelistingauction",
+        "_settlesecondary",
+        "safetransferfrom",
+        "_trypayment",
+        "pendingrefunds"
+      ],
+      "description": "Marketplace.settleListingAuction pays the seller and secondaryFeeRecipient with reverting `_sendPayment` instead of pull-fallback `_refundOrCredit` and transfers the ERC-721 to `offer.bidder` via `safeTransferFrom` instead of `transferFrom` (while `_tryPayment` in Marketplace and PrimarySaleAuction copies unbounded return data on native ETH calls), letting a reverting recipient or return-bomb receiver permanently lock ended auctions."
+    },
+    {
+      "bug_id": "GEM-03",
+      "title": "Marketplace.cancelOffer allows the leading bidder on an active listing auction to withdraw and rebid repeatedly, resetting the 24-hour auction clock indefinitely while blocking seller cancellation",
+      "canonical_dedup_key": "marketplace/leading-offer-withdraw-rebid-infinite-auction-extension",
+      "subsystem": "marketplace",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Marketplace"
+      ],
+      "affected_functions": [
+        "cancelOffer",
+        "createOffer",
+        "cancel"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Marketplace",
+          "BaseTest"
+        ],
+        "poc_calls_all": [
+          "cancelOffer(",
+          "createOffer("
+        ],
+        "concept_groups": [
+          [
+            "canceloffer",
+            "listingwinningoffer",
+            "listingauctionend"
+          ],
+          [
+            "rebid",
+            "re-bid",
+            "restart",
+            "restarts",
+            "reset",
+            "resets",
+            "shield",
+            "shielding",
+            "shill",
+            "hostage",
+            "void",
+            "voids",
+            "cancellisting",
+            "evict",
+            "re-open",
+            "rolling",
+            "wipes",
+            "perpetual"
+          ]
+        ]
+      },
+      "keywords": [
+        "canceloffer",
+        "listingwinningoffer",
+        "listingauctionend",
+        "rebid",
+        "cancellisting"
+      ],
+      "description": "Marketplace.cancelOffer permits the winning bidder on a listed NFT (`listingWinningOffer[tokenId] == offerId`) to withdraw their bid at any time before `listingAuctionEnd` and deletes `listingWinningOffer` and `listingAuctionEnd`, allowing an attacker to repeatedly withdraw and rebid in a loop to restart the 24-hour timer and hold the seller's listing hostage."
+    },
+    {
+      "bug_id": "GEM-04",
+      "title": "PrimarySaleAuction.cancelBid allows the highest bidder to pull a high shielding bid just before endTime so an accomplice wins the primary auction at floor price",
+      "canonical_dedup_key": "auction/primary-sale-cancelbid-last-second-bid-shielding",
+      "subsystem": "auction",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "PrimarySaleAuction"
+      ],
+      "affected_functions": [
+        "cancelBid",
+        "bid",
+        "settleAuction"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "PrimarySaleAuction",
+          "BaseTest"
+        ],
+        "poc_calls_all": [
+          "cancelBid(",
+          "bid("
+        ],
+        "concept_groups": [
+          [
+            "cancelbid",
+            "highestbidder"
+          ],
+          [
+            "shield",
+            "shielding",
+            "shill",
+            "floor",
+            "last-second",
+            "last second",
+            "re-bid",
+            "rebid",
+            "accomplice",
+            "void",
+            "voids",
+            "evict",
+            "erases",
+            "reset",
+            "resets"
+          ]
+        ]
+      },
+      "keywords": [
+        "cancelbid",
+        "highestbidder",
+        "shield",
+        "floor",
+        "endtime"
+      ],
+      "description": "PrimarySaleAuction.cancelBid allows `auction.highestBidder` to freely withdraw the leading bid right up until `auction.endTime`, clearing `highestBidder` and `saleUsd` back to the floor so an attacker can deter competing bidders with an inflated bid and pull it in the final seconds for a floor-price purchase."
+    },
+    {
+      "bug_id": "GEM-05",
+      "title": "ReserveManager defaults minimumCoverageBps to 10,000 (100%) with zero price-dip headroom, halting all primary sales on any ETH reserve price drop once reserve brackets are enabled",
+      "canonical_dedup_key": "reserve/strict-100-percent-minimum-coverage-floor-halts-sales",
+      "subsystem": "reserve",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "ReserveManager",
+        "PrimarySaleAuction"
+      ],
+      "affected_functions": [
+        "requireSolvent",
+        "minimumCoverageBps",
+        "buyNow",
+        "bid"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "ReserveManager",
+          "PrimarySaleAuction",
+          "Marketplace",
+          "RedemptionManager",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "buyNow(",
+          "bid(",
+          "buy(",
+          "createOffer(",
+          "acceptOffer(",
+          "requestRedemption(",
+          "requireSolvent("
+        ],
+        "concept_groups": [
+          [
+            "minimumcoveragebps",
+            "requiresolvent",
+            "requirepostsalesolvency",
+            "solvency-gate",
+            "solvency gate"
+          ],
+          [
+            "10_000",
+            "10000",
+            "100%",
+            "exact-100pct",
+            "exact-coverage",
+            "exact coverage",
+            "exact-funding",
+            "exact funding"
+          ],
+          [
+            "price",
+            "dip",
+            "drop",
+            "tick",
+            "downtick",
+            "halt",
+            "freeze",
+            "freezes"
+          ]
+        ]
+      },
+      "keywords": [
+        "minimumcoveragebps",
+        "requirepostsalesolvency",
+        "10_000",
+        "headroom",
+        "buynow"
+      ],
+      "description": "ReserveManager initializes `minimumCoverageBps` to `10_000` (100% coverage) and deployment/configuration leaves zero buffer below 100%, so once ETH-denominated reserves are funded against USD-denominated liabilities, even a 1-wei / 0.05% dip in ETH/USD price drops coverage below 100% and causes `requirePostSaleSolvency` to revert every subsequent `buyNow` and `placeBid`."
+    },
+    {
+      "bug_id": "GEM-06",
+      "title": "Marketplace.setSecondaryFeeBps allows admin fee up to 10,000 bps (100% confiscation of secondary sale proceeds) without a protocol fee cap",
+      "canonical_dedup_key": "marketplace/uncapped-100-percent-secondary-fee-bps",
+      "subsystem": "marketplace",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "Marketplace"
+      ],
+      "affected_functions": [
+        "setSecondaryFeeBps",
+        "buyListing",
+        "settleListingAuction"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Marketplace",
+          "BaseTest"
+        ],
+        "poc_calls_all": [
+          "setSecondaryFeeBps("
+        ],
+        "concept_groups": [
+          [
+            "setsecondaryfeebps",
+            "secondaryfeebps",
+            "max_secondary_fee_bps"
+          ],
+          [
+            "bps_denominator",
+            "10_000",
+            "10000",
+            "100%",
+            "cap",
+            "uncapped"
+          ]
+        ]
+      },
+      "keywords": [
+        "setsecondaryfeebps",
+        "secondaryfeebps",
+        "bps_denominator",
+        "10_000",
+        "max_secondary_fee_bps"
+      ],
+      "description": "Marketplace.setSecondaryFeeBps only checks `feeBps > BPS_DENOMINATOR` (10,000 bps = 100%) instead of enforcing a bounded fee ceiling (`MAX_SECONDARY_FEE_BPS = 1,000`), allowing the admin role to take up to 100% of secondary sale proceeds."
+    }
+  ]
+}

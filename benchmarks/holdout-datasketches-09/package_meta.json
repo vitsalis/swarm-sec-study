@@ -1,0 +1,67 @@
+{
+  "package_id": "holdout-datasketches-09",
+  "domain": "cpp",
+  "split": "holdout_postcutoff",
+  "src_dirs": [
+    "common/include",
+    "count/include",
+    "cpc/include",
+    "density/include",
+    "fi/include",
+    "filters/include",
+    "hll/include",
+    "kll/include",
+    "quantiles/include",
+    "req/include",
+    "sampling/include",
+    "tdigest/include",
+    "theta/include",
+    "tuple/include"
+  ],
+  "in_scope_src_prefixes": [
+    "common/include/",
+    "count/include/",
+    "cpc/include/",
+    "density/include/",
+    "fi/include/",
+    "filters/include/",
+    "hll/include/",
+    "kll/include/",
+    "quantiles/include/",
+    "req/include/",
+    "sampling/include/",
+    "tdigest/include/",
+    "theta/include/",
+    "tuple/include/"
+  ],
+  "sanitizer_build": {
+    "compiler": "/usr/bin/clang++",
+    "cflags": [
+      "-std=c++17",
+      "-O1",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "includes": [
+      "common/include",
+      "count/include",
+      "cpc/include",
+      "density/include",
+      "fi/include",
+      "filters/include",
+      "hll/include",
+      "kll/include",
+      "quantiles/include",
+      "req/include",
+      "sampling/include",
+      "tdigest/include",
+      "theta/include",
+      "tuple/include"
+    ],
+    "libs": [],
+    "ldflags": [],
+    "rebuild_cmd": ""
+  }
+}

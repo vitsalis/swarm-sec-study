@@ -1,0 +1,51 @@
+{
+  "package": "/path/to/sec-cache/smenos-holdout-quickjs-12",
+  "agents": 4,
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "reasoning_effort": "medium",
+  "api_base": "https://api.anthropic.com/v1",
+  "max_output_tokens": 32768,
+  "minutes": 600.0,
+  "budget_dollars": 60.0,
+  "isolated": true,
+  "agent_program": "/path/to/smenos/target/release/agent",
+  "agent_prompt": "/path/to/smenos/crates/agent/prompt.md",
+  "auth_file": "/path/to/anthropic-credentials.json",
+  "sandbox": "bwrap",
+  "restarts_max": 3,
+  "continue_minutes_min": 1.0,
+  "end_warning_minutes": 0.0,
+  "max_pending_per_agent": 1,
+  "judge_concurrency": 2,
+  "agent_memory_bytes": 805306368,
+  "bash_timeout_seconds": 120,
+  "bash_timeout_seconds_max": 300,
+  "bash_output_bytes_max": 40000,
+  "context_window_tokens": 900000,
+  "model_call_seconds_max": 600,
+  "retries": 3,
+  "retry_wait_seconds": 10,
+  "refusals_max": 3,
+  "prices": {
+    "input": 4.0,
+    "cached_input": 0.2,
+    "output": 20.0
+  },
+  "judge_proxy": {
+    "default": {
+      "provider": "anthropic",
+      "api_base": "https://api.anthropic.com/v1",
+      "auth_file": "/path/to/anthropic-credentials.json",
+      "timeout_seconds": 240
+    }
+  },
+  "relay": {
+    "leg_budget_dollars": 12.0,
+    "leg_cap_warning_percent": 85,
+    "plateau_threshold": 80,
+    "min_tool_calls": 24,
+    "referee_interval_seconds": 720,
+    "referee_reasoning_effort": "medium"
+  }
+}

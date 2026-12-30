@@ -1,0 +1,19 @@
+{
+  "package_id": "postcutoff-vifi-06",
+  "split": "dev_postcutoff",
+  "foundry_subdir": ".",
+  "in_scope_src_prefixes": [
+    "src/MetaVifi.sol",
+    "src/ViFiFactory.sol",
+    "src/ViFiLens.sol",
+    "src/VifiGovernance.sol",
+    "src/VifiKeeper.sol",
+    "src/ayc/",
+    "src/hooks/",
+    "src/lib/",
+    "src/math/",
+    "src/oracle/",
+    "src/tokens/",
+    "src/vault/"
+  ]
+}

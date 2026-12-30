@@ -1,0 +1,128 @@
+{
+  "package_id": "smoke-vault-00",
+  "domain": "solidity",
+  "bugs": [
+    {
+      "bug_id": "SV-01",
+      "title": "First-depositor share inflation rounds subsequent deposits down to zero shares",
+      "canonical_dedup_key": "vault/first-depositor-rounding-inflation",
+      "subsystem": "vault",
+      "severity": "high",
+      "tier": "exploit",
+      "affected_contracts": [
+        "SmokeVault"
+      ],
+      "affected_functions": [
+        "deposit",
+        "previewDeposit"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "SmokeVault"
+        ],
+        "poc_calls_all": [
+          "deposit("
+        ],
+        "poc_forbid_any": [
+          "withdraw("
+        ],
+        "poc_calls_any": [
+          "transfer(",
+          "previewDeposit("
+        ],
+        "concept_groups": [
+          [
+            "deposit",
+            "depositor"
+          ],
+          [
+            "inflation",
+            "inflate",
+            "donation",
+            "donate",
+            "zero shares",
+            "0 shares",
+            "zero-shares",
+            "rounding"
+          ]
+        ]
+      },
+      "keywords": [
+        "first depositor",
+        "first-depositor",
+        "inflation",
+        "donation",
+        "zero shares",
+        "0 shares",
+        "rounding",
+        "virtual shares",
+        "direct transfer"
+      ],
+      "description": "SmokeVault.deposit computes shares = (assets * totalShares) / managedAssets() without virtual share/asset offsets and without requiring shares > 0. An early depositor can mint 1 wei share, transfer SmokeToken directly to the vault to inflate managedAssets(), cause a subsequent depositor's deposit(assets) to mint 0 shares while transferring their principal into the vault, and redeem the stolen assets."
+    },
+    {
+      "bug_id": "SV-02",
+      "title": "withdraw transfers grossAssets without deducting exit fee while accruing accruedFees, causing reserve deficit and managedAssets underflow",
+      "canonical_dedup_key": "vault/fee-accrual-withdrawal-underflow",
+      "subsystem": "vault",
+      "severity": "high",
+      "tier": "exploit",
+      "affected_contracts": [
+        "SmokeVault"
+      ],
+      "affected_functions": [
+        "withdraw",
+        "managedAssets",
+        "claimFees"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "SmokeVault"
+        ],
+        "poc_calls_all": [
+          "withdraw("
+        ],
+        "poc_calls_any": [
+          "accruedFees(",
+          "managedAssets(",
+          "claimFees("
+        ],
+        "concept_groups": [
+          [
+            "withdraw",
+            "grossassets"
+          ],
+          [
+            "fee",
+            "exitfeebps",
+            "accruedfees"
+          ],
+          [
+            "deduct",
+            "deducted",
+            "withhold",
+            "withholds",
+            "underflow",
+            "insolvent",
+            "insolvency",
+            "deficit",
+            "grossassets"
+          ]
+        ]
+      },
+      "keywords": [
+        "grossassets",
+        "exit fee",
+        "exitfeebps",
+        "accruedfees",
+        "underflow",
+        "insolvency",
+        "insolvent",
+        "bypass",
+        "fee deduction",
+        "managedassets"
+      ],
+      "description": "SmokeVault.withdraw computes fee = (grossAssets * exitFeeBps) / BPS_DENOMINATOR and increments accruedFees += fee, yet transfers the full grossAssets instead of grossAssets - fee. Exiting depositors bypass the exit fee and drain token reserves below accruedFees, causing claimFees() to revert due to insufficient token balance and managedAssets() (asset.balanceOf(address(this)) - accruedFees) to revert with arithmetic underflow (Panic 0x11), bricking deposit, redeem, and withdraw."
+    }
+  ]
+}

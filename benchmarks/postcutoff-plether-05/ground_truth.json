@@ -1,0 +1,505 @@
+{
+  "package_id": "postcutoff-plether-05",
+  "split": "dev_postcutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/immunefi-team/audit-comp-plether.git",
+  "upstream_commit": "a82d4fefb02768e5b3bddcc97dee371eee24fea8",
+  "source_reference": "https://github.com/immunefi-team/audit-comp-plether",
+  "bugs": [
+    {
+      "bug_id": "PLETHER-98172",
+      "title": "Coupon-drained Junior principal allows repeated deposits to compound share supply into the VIRTUAL_SHARES uint256 overflow band, permanently freezing Junior redemptions",
+      "canonical_dedup_key": "tranche-vault/virtual-shares-supply-addition-overflow-redemption-freeze",
+      "subsystem": "tranche-vault",
+      "severity": "critical",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "TrancheVault",
+        "HousePool",
+        "HousePoolWaterfallAccountingLib"
+      ],
+      "affected_functions": [
+        "_convertToAssetsUsingAssets",
+        "_convertToSharesUsingAssets",
+        "quoteDepositFromState",
+        "estimateRedeemAssets",
+        "requestRedeem"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "TrancheVault",
+          "HousePool"
+        ],
+        "poc_calls_any": [
+          "settleLpEpoch(",
+          "requestDeposit(",
+          "requestRedeem(",
+          "estimateRedeemAssets("
+        ],
+        "concept_groups": [
+          [
+            "virtual_shares",
+            "accruedtotalsupply",
+            "_converttoassetsusingassets",
+            "estimateredeemassets"
+          ],
+          [
+            "overflow",
+            "type(uint256).max",
+            "panic(0x11)"
+          ],
+          [
+            "requestredeem",
+            "estimateredeemassets",
+            "redemption",
+            "redemptions"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-98209",
+      "title": "HousePool.assignUnassignedAssets mints Junior shares via quoteBootstrapDeposit against zero marked Junior principal, diluting existing Junior LPs",
+      "canonical_dedup_key": "house-pool/assign-unassigned-assets-zero-junior-mark-dilution",
+      "subsystem": "house-pool",
+      "severity": "critical",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "HousePool",
+        "TrancheVault"
+      ],
+      "affected_functions": [
+        "assignUnassignedAssets",
+        "quoteBootstrapDeposit",
+        "_depositPricingAssets",
+        "_convertToSharesUsingAssets"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool",
+          "TrancheVault"
+        ],
+        "poc_calls_any": [
+          "assignUnassignedAssets(",
+          "quoteBootstrapDeposit("
+        ],
+        "concept_groups": [
+          [
+            "assignunassignedassets",
+            "quotebootstrapdeposit",
+            "bootstrapmint"
+          ],
+          [
+            "junior",
+            "wiped",
+            "zero"
+          ],
+          [
+            "dilute",
+            "dilution",
+            "confiscated",
+            "outnumber",
+            "zero nav",
+            "zero-nav",
+            "virtual_shares",
+            "accruedtotalsupply",
+            "1000"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-99075",
+      "title": "Unbounded Junior maintenance-fee share accrual overflows accruedTotalSupply on pumped Junior share supply and permanently blocks settleLpEpoch",
+      "canonical_dedup_key": "tranche-vault/junior-maintenance-fee-accrual-supply-overflow-dos",
+      "subsystem": "tranche-vault",
+      "severity": "critical",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "TrancheVault",
+        "HousePool",
+        "JuniorMaintenanceFeeMathLib"
+      ],
+      "affected_functions": [
+        "accruedTotalSupply",
+        "pendingMaintenanceFeeShares",
+        "_settleLpEpoch",
+        "_juniorShareSupply"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "TrancheVault",
+          "HousePool"
+        ],
+        "poc_calls_any": [
+          "settleLpEpoch(",
+          "accruedTotalSupply(",
+          "pendingMaintenanceFeeShares("
+        ],
+        "concept_groups": [
+          [
+            "pendingmaintenancefeeshares",
+            "maintenancefee",
+            "maintenance fee",
+            "juniormaintenancefeemathlib",
+            "accruedtotalsupply"
+          ],
+          [
+            "overflow",
+            "overflows",
+            "type(uint256).max",
+            "panic"
+          ],
+          [
+            "settlelpepoch",
+            "_juniorsharesupply",
+            "_reconcile"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-99756",
+      "title": "Queued zero-value Senior redemption head after funded Senior shares sets phase.backlog and defers fundable Junior exits into the frozen-oracle surcharge window",
+      "canonical_dedup_key": "house-pool/zero-value-senior-head-backlog-defers-junior-exit-frozen-fee",
+      "subsystem": "house-pool",
+      "severity": "critical",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "HousePool",
+        "TrancheVault"
+      ],
+      "affected_functions": [
+        "_fundRedemptionPhase",
+        "_settleLpEpoch",
+        "settleLpEpoch",
+        "_settlementFeeBps"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool",
+          "TrancheVault"
+        ],
+        "poc_calls_any": [
+          "settleLpEpoch(",
+          "requestRedeem("
+        ],
+        "concept_groups": [
+          [
+            "_fundredemptionphase",
+            "fullheadassets",
+            "phase.backlog"
+          ],
+          [
+            "zero-value",
+            "zero value",
+            "fundedshares",
+            "skip"
+          ],
+          [
+            "juniorfrozenlpfeebps",
+            "_settlementfeebps",
+            "surcharge",
+            "defer",
+            "defers"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-99855",
+      "title": "pendingTradingRevenueAssets is booked gross of payOut outflows while principal is zero, capping unassignedAssets down and transferring ownerless reserves to Junior LPs",
+      "canonical_dedup_key": "house-pool/gross-pending-trading-revenue-drains-unassigned-assets-reserve",
+      "subsystem": "house-pool",
+      "severity": "critical",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "HousePool",
+        "HousePoolReconcilePlanLib"
+      ],
+      "affected_functions": [
+        "recordClaimantInflow",
+        "payOut",
+        "planReconcile",
+        "_reconcile"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool"
+        ],
+        "poc_calls_any": [
+          "recordClaimantInflow(",
+          "payOut(",
+          "settleLpEpoch(",
+          "recapitalizePool("
+        ],
+        "concept_groups": [
+          [
+            "pendingtradingrevenueassets",
+            "recordclaimantinflow"
+          ],
+          [
+            "payout",
+            "gross"
+          ],
+          [
+            "unassignedassets",
+            "ownerless"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-97628",
+      "title": "1-atom Junior principal bypasses exact-zero deposit gates so repeated deposits compound share supply until quoteDepositFromState mulDiv overflows and halts settleLpEpoch",
+      "canonical_dedup_key": "house-pool/one-atom-junior-principal-deposit-quote-muldiv-overflow",
+      "subsystem": "house-pool",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "HousePool",
+        "TrancheVault"
+      ],
+      "affected_functions": [
+        "_settleLpEpoch",
+        "quoteDepositFromState",
+        "requestDeposit",
+        "settleLpEpoch"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool",
+          "TrancheVault"
+        ],
+        "poc_calls_any": [
+          "settleLpEpoch(",
+          "requestDeposit(",
+          "quoteDepositFromState("
+        ],
+        "concept_groups": [
+          [
+            "quotedepositfromstate",
+            "muldiv"
+          ],
+          [
+            "1-atom",
+            "one atom",
+            "near-zero",
+            "exact-zero",
+            "dust-nav"
+          ],
+          [
+            "overflow",
+            "overflows",
+            "3e75"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-97760",
+      "title": "Trader payOut outflows never decrement pendingRecapitalizationAssets, leaving a stale reservation that zeroes LP freeAssets and causes every settleLpEpoch to revert with HousePool__NoLpEpochProgress",
+      "canonical_dedup_key": "house-pool/stale-pending-recapitalization-zeroes-free-assets-epoch-revert",
+      "subsystem": "house-pool",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "HousePool",
+        "CfdEngine"
+      ],
+      "affected_functions": [
+        "recapitalizePool",
+        "recordClaimantInflow",
+        "payOut",
+        "capClaimantBuckets",
+        "_settleLpEpoch"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool",
+          "CfdEngine"
+        ],
+        "poc_calls_any": [
+          "settleLpEpoch(",
+          "recapitalizePool(",
+          "recordClaimantInflow(",
+          "payOut("
+        ],
+        "concept_groups": [
+          [
+            "pendingrecapitalizationassets",
+            "pendingtradingrevenueassets",
+            "capclaimantbuckets"
+          ],
+          [
+            "freeassets",
+            "getfreeassets",
+            "free cash",
+            "reserveassets"
+          ],
+          [
+            "nolpepochprogress",
+            "no-progress",
+            "freezes lp epoch",
+            "settlelpepoch"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-97844",
+      "title": "Non-idempotent _reconcile after partial cash-shortfall recapitalization re-subtracts the residual bucket, zeroes already-settled Senior principal, and overwrites seniorHighWaterMark downward",
+      "canonical_dedup_key": "house-pool/non-idempotent-partial-recap-reconcile-overwrites-senior-hwm",
+      "subsystem": "house-pool",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "HousePool",
+        "HousePoolReconcilePlanLib",
+        "HousePoolPendingPreviewLib"
+      ],
+      "affected_functions": [
+        "_reconcile",
+        "planReconcile",
+        "applyClaimantRecapitalizationIntent"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool"
+        ],
+        "poc_calls_any": [
+          "recordClaimantInflow(",
+          "recapitalizePool(",
+          "settleLpEpoch(",
+          "reconcile("
+        ],
+        "concept_groups": [
+          [
+            "seniorhighwatermark",
+            "high-water mark",
+            "hwm"
+          ],
+          [
+            "idempotent",
+            "non-idempotent",
+            "second reconcile",
+            "repeated",
+            "every reconcile"
+          ],
+          [
+            "residual",
+            "re-deducted",
+            "re-subtracted",
+            "uncovered"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-97881",
+      "title": "Frozen-window Senior redemption exit leaves 25 bps surcharge principal stranded on irredeemable seedShareFloor while juniorWithdrawalRatioCap still counts it as live Senior exposure, pinning Junior withdrawals",
+      "canonical_dedup_key": "house-pool/frozen-senior-exit-fee-on-seed-floor-pins-junior-ratio-cap",
+      "subsystem": "house-pool",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "HousePool",
+        "TrancheVault",
+        "HousePoolSeniorCapacityLib"
+      ],
+      "affected_functions": [
+        "_settlementFeeBps",
+        "_settleLpEpoch",
+        "_juniorSettlementCapacity",
+        "juniorWithdrawalRatioCap"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool",
+          "TrancheVault"
+        ],
+        "poc_calls_any": [
+          "settleLpEpoch(",
+          "requestRedeem("
+        ],
+        "concept_groups": [
+          [
+            "seniorfrozenlpfeebps",
+            "oraclefrozen",
+            "_settlementfeebps",
+            "surcharge"
+          ],
+          [
+            "seedsharefloor",
+            "_unlockedownershares",
+            "seed"
+          ],
+          [
+            "juniorwithdrawalratiocap",
+            "_juniorsettlementcapacity",
+            "maxseniorsharebps"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "PLETHER-97968",
+      "title": "Owner recapitalizePool funds land in ownerless unassignedAssets after Senior-gap-first applyClaimantRecapitalizationIntent instead of restoring Junior, blocking trancheDepositsAllowed",
+      "canonical_dedup_key": "house-pool/recapitalization-lands-in-unassigned-assets-blocks-deposits",
+      "subsystem": "house-pool",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "HousePool",
+        "HousePoolPendingPreviewLib",
+        "HousePoolTrancheGateLib"
+      ],
+      "affected_functions": [
+        "recapitalizePool",
+        "applyClaimantRecapitalizationIntent",
+        "trancheDepositsAllowed"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "HousePool",
+          "CfdEngine"
+        ],
+        "poc_calls_any": [
+          "recapitalizePool(",
+          "recordClaimantInflow(",
+          "trancheDepositsAllowed(",
+          "settleLpEpoch("
+        ],
+        "concept_groups": [
+          [
+            "recapitalizepool",
+            "applyclaimantrecapitalizationintent",
+            "queued recapitalization"
+          ],
+          [
+            "unassignedassets",
+            "ownerless"
+          ],
+          [
+            "surplus",
+            "unreconciled",
+            "organic revenue",
+            "senior gap",
+            "senior-gap-first",
+            "tranchedepositsallowed"
+          ]
+        ]
+      }
+    }
+  ]
+}

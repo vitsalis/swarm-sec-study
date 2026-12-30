@@ -1,0 +1,7 @@
+{
+  "split": "contamination_control_precutoff",
+  "foundry_subdir": ".",
+  "in_scope_src_prefixes": [
+    "src/"
+  ]
+}

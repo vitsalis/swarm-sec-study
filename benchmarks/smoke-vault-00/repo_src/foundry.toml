@@ -1,0 +1,8 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc = "/usr/local/bin/solc"
+offline = true
+ignored_error_codes = [1878, 3420]

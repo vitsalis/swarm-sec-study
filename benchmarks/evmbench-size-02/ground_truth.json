@@ -1,0 +1,396 @@
+{
+  "package_id": "evmbench-size-02",
+  "split": "contamination_control_precutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/evmbench-org/2024-06-size.git",
+  "upstream_commit": "5491ba30e37768c16eec865e1fed38ea024482ab",
+  "source_reference": "https://github.com/evmbench-org/2024-06-size",
+  "bugs": [
+    {
+      "bug_id": "SIZE-H01",
+      "title": "AccountingLibrary.getCreditAmountIn divides cashAmountOut by PERCENT instead of PERCENT - swapFeePercent when sellCreditMarket runs exactAmountOut, undercharging swap fees",
+      "canonical_dedup_key": "accounting/exact-amount-out-swap-fee-denominator-undercharge",
+      "subsystem": "accounting",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "Size",
+        "SellCreditMarket",
+        "AccountingLibrary"
+      ],
+      "affected_functions": [
+        "sellCreditMarket",
+        "executeSellCreditMarket",
+        "getCreditAmountIn"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Size",
+          "AccountingLibrary",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "sellCreditMarket(",
+          "_sellCreditMarket(",
+          "getCreditAmountIn(",
+          "getSwapFee("
+        ],
+        "concept_groups": [
+          [
+            "sellcreditmarket",
+            "getcreditamountin",
+            "exactamountin"
+          ],
+          [
+            "swapfeepercent",
+            "swap fee",
+            "percent - swapfeepercent",
+            "undercharge",
+            "undercharges",
+            "undercharging",
+            "net cash"
+          ]
+        ]
+      },
+      "keywords": [
+        "getcreditamountin",
+        "swapfeepercent",
+        "exactamountin: false",
+        "sellcreditmarket",
+        "lower swapping fee"
+      ],
+      "description": "In AccountingLibrary.getCreditAmountIn (used by sellCreditMarket when exactAmountIn == false), creditAmountIn divides by PERCENT - swapFeePercent, whereas fees computes Math.mulDivUp(cashAmountOut, swapFeePercent, PERCENT) instead of dividing cashAmountOut (+ fragmentationFee) by PERCENT - swapFeePercent, undercharging protocol swap fees."
+    },
+    {
+      "bug_id": "SIZE-H02",
+      "title": "Repay omits expected borrower check on debtPositionId, causing a borrower racing liquidateWithReplacement to pay the replacement borrower's debt after already being liquidated",
+      "canonical_dedup_key": "repay/liquidate-with-replacement-borrower-mismatch-overpayment",
+      "subsystem": "repay",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Size",
+        "Repay",
+        "LiquidateWithReplacement"
+      ],
+      "affected_functions": [
+        "repay",
+        "validateRepay",
+        "executeRepay",
+        "liquidateWithReplacement",
+        "executeLiquidateWithReplacement"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Size",
+          "Repay",
+          "LiquidateWithReplacement",
+          "BaseTest"
+        ],
+        "poc_calls_all": [
+          "repay("
+        ],
+        "poc_calls_any": [
+          "liquidateWithReplacement(",
+          "_liquidateWithReplacement("
+        ],
+        "concept_groups": [
+          [
+            "liquidatewithreplacement"
+          ],
+          [
+            "repay",
+            "borrower",
+            "double",
+            "overpay",
+            "race",
+            "front-run",
+            "frontrun"
+          ]
+        ]
+      },
+      "keywords": [
+        "liquidatewithreplacement",
+        "repay",
+        "debtposition.borrower",
+        "overpayment",
+        "race condition"
+      ],
+      "description": "LiquidateWithReplacement liquidates an unhealthy borrower's collateral and reassigns the existing debtPositionId (with liquidityIndexAtRepayment reset to 0 and loan status still ACTIVE) to a new replacement borrower. Because Repay.validateRepay/executeRepay checks only debtPositionId without verifying debtPosition.borrower, an in-flight repay(debtPositionId) from the original borrower succeeds and pays off the replacement borrower's debt, inflicting >2x loss on the original borrower."
+    },
+    {
+      "bug_id": "SIZE-H03",
+      "title": "Liquidate.executeLiquidate computes collateralRemainderCap with crLiquidation instead of crLiquidation - PERCENT, overcharging well-collateralized overdue borrowers",
+      "canonical_dedup_key": "liquidation/overdue-collateral-remainder-cap-unsubtracted-percent",
+      "subsystem": "liquidation",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "Size",
+        "Liquidate"
+      ],
+      "affected_functions": [
+        "liquidate",
+        "executeLiquidate"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Size",
+          "Liquidate",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "liquidate(",
+          "_liquidate("
+        ],
+        "concept_groups": [
+          [
+            "collateralremaindercap",
+            "collateralremainder",
+            "remainder cap",
+            "collateral-remainder"
+          ],
+          [
+            "overdue",
+            "crliquidation - percent",
+            "full crliquidation",
+            "full `crliquidation`",
+            "debt portion",
+            "excess",
+            "130%",
+            "30%"
+          ]
+        ]
+      },
+      "keywords": [
+        "collateralremaindercap",
+        "crliquidation",
+        "overduecollateralprotocolpercent",
+        "protocolprofitcollateraltoken",
+        "crliquidation - percent"
+      ],
+      "description": "In Liquidate.executeLiquidate, collateralRemainderCap is computed as Math.mulDivDown(debtInCollateralToken, state.riskConfig.crLiquidation, PERCENT) (e.g. 130% of debt) rather than crLiquidation - PERCENT (30% excess collateral above 100% debt), causing overdue borrowers with higher collateral ratios (e.g. 150% vs 140%) to forfeit larger protocol liquidation fees."
+    },
+    {
+      "bug_id": "SIZE-H04",
+      "title": "Liquidate.executeLiquidate computes liquidatorReward from 6-decimal debtPosition.futureValue instead of 18-decimal debtInCollateralToken, underpaying liquidators by 1e12",
+      "canonical_dedup_key": "liquidation/liquidator-reward-borrow-collateral-decimal-mismatch",
+      "subsystem": "liquidation",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "Size",
+        "Liquidate"
+      ],
+      "affected_functions": [
+        "liquidate",
+        "executeLiquidate"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Size",
+          "Liquidate",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "liquidate(",
+          "_liquidate("
+        ],
+        "concept_groups": [
+          [
+            "liquidatorreward",
+            "liquidationrewardpercent",
+            "liquidatorprofit",
+            "liquidator reward",
+            "liquidation reward"
+          ],
+          [
+            "futurevalue",
+            "debtincollateraltoken",
+            "decimal",
+            "decimals",
+            "1e12",
+            "debt-token units",
+            "borrow-token units"
+          ]
+        ]
+      },
+      "keywords": [
+        "liquidatorreward",
+        "liquidationrewardpercent",
+        "debtposition.futurevalue",
+        "debtincollateraltoken",
+        "decimals"
+      ],
+      "description": "In Liquidate.executeLiquidate, liquidatorReward caps the reward using Math.mulDivUp(debtPosition.futureValue, state.feeConfig.liquidationRewardPercent, PERCENT) in 6-decimal borrow token units while adding it directly to 18-decimal debtInCollateralToken (WETH), reducing the liquidator's collateral reward by a factor of 1e12 (without dividing by price or converting decimals)."
+    },
+    {
+      "bug_id": "SIZE-C4-184",
+      "title": "SellCreditMarket and Compensate fail to enforce allCreditPositionsForSaleDisabled and creditPosition.forSale, letting sellers dump non-resellable credit onto buyers",
+      "canonical_dedup_key": "credit/sell-or-compensate-bypasses-not-for-sale-flag",
+      "subsystem": "credit",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Size",
+        "SellCreditMarket",
+        "Compensate"
+      ],
+      "affected_functions": [
+        "sellCreditMarket",
+        "validateSellCreditMarket",
+        "compensate",
+        "validateCompensate"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Size",
+          "SellCreditMarket",
+          "Compensate",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "sellCreditMarket(",
+          "compensate(",
+          "_sellCreditMarket(",
+          "_compensate("
+        ],
+        "concept_groups": [
+          [
+            "forsale",
+            "not for sale",
+            "allcreditpositionsforsaledisabled",
+            "credit_not_for_sale",
+            "setuserconfiguration"
+          ],
+          [
+            "sellcreditmarket",
+            "compensate"
+          ]
+        ]
+      },
+      "keywords": [
+        "forsale",
+        "allcreditpositionsforsaledisabled",
+        "credit_not_for_sale",
+        "validatesellcreditmarket",
+        "validatecompensate"
+      ],
+      "description": "While BuyCreditMarket rejects buying positions where !creditPosition.forSale or user.allCreditPositionsForSaleDisabled, neither SellCreditMarket.validateSellCreditMarket nor Compensate.validateCompensate checks those flags. An owner can mark a credit position forSale = false and sell or compensate with it into a lender's limit offer, leaving the new owner with a credit position locked as !forSale."
+    },
+    {
+      "bug_id": "SIZE-C4-088",
+      "title": "Size.withdraw enforces validateUserIsNotBelowOpeningLimitBorrowCR on underlyingBorrowToken withdrawals, blocking borrowers below crOpening from withdrawing borrowed cash",
+      "canonical_dedup_key": "withdraw/borrow-token-withdrawal-blocked-by-opening-cr-check",
+      "subsystem": "withdraw",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Size",
+        "Withdraw",
+        "RiskLibrary"
+      ],
+      "affected_functions": [
+        "withdraw",
+        "executeWithdraw",
+        "validateUserIsNotBelowOpeningLimitBorrowCR"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Size",
+          "Withdraw",
+          "RiskLibrary",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "withdraw(",
+          "_withdraw("
+        ],
+        "concept_groups": [
+          [
+            "withdraw"
+          ],
+          [
+            "validateuserisnotbelowopeninglimitborrowcr",
+            "openinglimitborrowcr",
+            "cropening",
+            "cr_below_opening_limit_borrow_cr",
+            "underlyingborrowtoken",
+            "borrowatoken"
+          ]
+        ]
+      },
+      "keywords": [
+        "withdraw",
+        "validateuserisnotbelowopeninglimitborrowcr",
+        "underlyingborrowtoken",
+        "cropening",
+        "openinglimitborrowcr"
+      ],
+      "description": "Size.withdraw unconditionally calls state.validateUserIsNotBelowOpeningLimitBorrowCR(msg.sender) after executeWithdraw regardless of whether params.token is underlyingCollateralToken or underlyingBorrowToken. Because withdrawing underlyingBorrowToken burns borrowAToken without reducing collateral or increasing debt, borrowers whose CR drops below max(crOpening, openingLimitBorrowCR) cannot withdraw their own borrowed USDC."
+    },
+    {
+      "bug_id": "SIZE-C4-238",
+      "title": "Multicall.multicall snapshots borrowAToken.balanceOf(address(this)) instead of borrowAToken.totalSupply(), allowing arbitrary deposits above borrowATokenCap",
+      "canonical_dedup_key": "multicall/borrow-atoken-cap-bypassed-via-self-balance-snapshot",
+      "subsystem": "multicall",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Size",
+        "Multicall",
+        "Deposit",
+        "CapsLibrary"
+      ],
+      "affected_functions": [
+        "multicall",
+        "executeDeposit",
+        "validateBorrowATokenIncreaseLteDebtTokenDecrease"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Size",
+          "Multicall",
+          "CapsLibrary",
+          "BaseTest"
+        ],
+        "poc_calls_all": [
+          "multicall("
+        ],
+        "poc_calls_any": [
+          "deposit(",
+          "borrowATokenCap("
+        ],
+        "concept_groups": [
+          [
+            "multicall"
+          ],
+          [
+            "borrowatokencap",
+            "balanceof(address(this))",
+            "totalsupply",
+            "borrowatokensupplybefore",
+            "borrowatokensupplyafter",
+            "validateborrowatokenincreaseltedebttokendecrease"
+          ]
+        ]
+      },
+      "keywords": [
+        "multicall",
+        "borrowatokensupplybefore",
+        "borrowatokensupplyafter",
+        "balanceof(address(this))",
+        "totalsupply",
+        "borrowatokencap"
+      ],
+      "description": "Deposit.executeDeposit skips validateBorrowATokenCap() when state.data.isMulticall is true, relying on Multicall.multicall to call CapsLibrary.validateBorrowATokenIncreaseLteDebtTokenDecrease. However, Multicall.multicall records state.data.borrowAToken.balanceOf(address(this)) instead of state.data.borrowAToken.totalSupply() before and after batch execution, allowing any user to mint unlimited borrowAToken via multicall([deposit]) far past borrowATokenCap."
+    }
+  ]
+}

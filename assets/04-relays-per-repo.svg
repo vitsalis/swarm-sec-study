@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 476" width="880" height="476" role="img" aria-label="Per-codebase comparison of Solo vs Relay across 6 held-out repos">
+  <defs>
+    <pattern id="g4b-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F4F4F5" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="474" fill="#FFFFFF"/>
+  <rect x="1" y="49" width="878" height="426" fill="url(#g4b-grid)"/>
+  <rect x="1" y="1" width="878" height="474" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <line x1="1" y1="48" x2="879" y2="48" stroke="#111111" stroke-width="1.2"/>
+
+  <text x="24" y="31" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#111111">Fresh starts found more on 5 of 6 repos and tied on the sixth</text>
+  <text x="856" y="31" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.2" font-weight="600" fill="#52525B">36 HELD-OUT RUNS</text>
+  <circle cx="250" cy="75" r="6.5" fill="#FFFFFF" stroke="#71717A" stroke-width="2.5"/>
+  <text x="264" y="80" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" fill="#52525B">Solo (1 unbroken session)</text>
+  <circle cx="466" cy="75" r="7.5" fill="#111111"/>
+  <text x="481" y="80" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" fill="#111111">Relay (fresh starts)</text>
+  <line x1="244.0" y1="98" x2="244.0" y2="412" stroke="#E4E4E7" stroke-width="1"/>
+  <text x="244.0" y="433" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">0%</text>
+  <line x1="357.8" y1="98" x2="357.8" y2="412" stroke="#E4E4E7" stroke-width="1"/>
+  <text x="357.8" y="433" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">25%</text>
+  <line x1="471.5" y1="98" x2="471.5" y2="412" stroke="#E4E4E7" stroke-width="1"/>
+  <text x="471.5" y="433" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">50%</text>
+  <line x1="585.2" y1="98" x2="585.2" y2="412" stroke="#E4E4E7" stroke-width="1"/>
+  <text x="585.2" y="433" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">75%</text>
+  <line x1="699.0" y1="98" x2="699.0" y2="412" stroke="#E4E4E7" stroke-width="1"/>
+  <text x="699.0" y="433" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">100%</text>
+  <text x="32" y="122" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#111111">AsyncSwap</text>
+  <text x="32" y="140" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#52525B">Solidity · 18/24 vs 2/24</text>
+  <line x1="281.9" y1="124" x2="585.2" y2="124" stroke="#111111" stroke-width="4.5"/>
+  <text x="269.9" y="129" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">8%</text>
+  <circle cx="585.2" cy="124" r="7.5" fill="#111111"/>
+  <circle cx="281.9" cy="124" r="6.8" fill="#FFFFFF" stroke="#71717A" stroke-width="2.5"/>
+  <text x="598.2" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">75%</text>
+  <text x="848" y="129" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">+67 pts</text>
+  <text x="32" y="174" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#111111">libwebp</text>
+  <text x="32" y="192" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#52525B">C · 3/15 vs 1/15</text>
+  <line x1="274.3" y1="176" x2="335.0" y2="176" stroke="#111111" stroke-width="4.5"/>
+  <text x="262.3" y="181" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">7%</text>
+  <circle cx="335.0" cy="176" r="7.5" fill="#111111"/>
+  <circle cx="274.3" cy="176" r="6.8" fill="#FFFFFF" stroke="#71717A" stroke-width="2.5"/>
+  <text x="348.0" y="181" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">20%</text>
+  <text x="848" y="181" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">+13 pts</text>
+  <text x="32" y="226" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#111111">Bento4</text>
+  <text x="32" y="244" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#52525B">C++ · 11/18 vs 9/18</text>
+  <line x1="471.5" y1="228" x2="522.1" y2="228" stroke="#111111" stroke-width="4.5"/>
+  <text x="459.5" y="233" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">50%</text>
+  <circle cx="522.1" cy="228" r="7.5" fill="#111111"/>
+  <circle cx="471.5" cy="228" r="6.8" fill="#FFFFFF" stroke="#71717A" stroke-width="2.5"/>
+  <text x="535.1" y="233" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">61%</text>
+  <text x="848" y="233" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">+11 pts</text>
+  <text x="32" y="278" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#111111">Gemstone</text>
+  <text x="32" y="296" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#52525B">Solidity · 11/18 vs 9/18</text>
+  <line x1="471.5" y1="280" x2="522.1" y2="280" stroke="#111111" stroke-width="4.5"/>
+  <text x="459.5" y="285" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">50%</text>
+  <circle cx="522.1" cy="280" r="7.5" fill="#111111"/>
+  <circle cx="471.5" cy="280" r="6.8" fill="#FFFFFF" stroke="#71717A" stroke-width="2.5"/>
+  <text x="535.1" y="285" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">61%</text>
+  <text x="848" y="285" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">+11 pts</text>
+  <text x="32" y="330" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#111111">QuickJS-NG</text>
+  <text x="32" y="348" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#52525B">C · 14/18 vs 13/18</text>
+  <line x1="572.6" y1="332" x2="597.9" y2="332" stroke="#111111" stroke-width="4.5"/>
+  <text x="560.6" y="337" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13" fill="#52525B">72%</text>
+  <circle cx="597.9" cy="332" r="7.5" fill="#111111"/>
+  <circle cx="572.6" cy="332" r="6.8" fill="#FFFFFF" stroke="#71717A" stroke-width="2.5"/>
+  <text x="610.9" y="337" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">78%</text>
+  <text x="848" y="337" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">+6 pts</text>
+  <text x="32" y="382" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#111111">DataSketches</text>
+  <text x="32" y="400" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12.5" fill="#52525B">C++ · 15/15 vs 15/15</text>
+  <circle cx="699.0" cy="384" r="7.5" fill="#111111"/>
+  <circle cx="699.0" cy="384" r="11.5" fill="none" stroke="#71717A" stroke-width="2.5"/>
+  <text x="681.0" y="389" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">100%</text>
+  <text x="848" y="389" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#71717A">tie</text>
+  <text x="472" y="458" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#52525B">Known bugs found across 3 passes per repo ($60 worker budget per run)</text>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "split": "contamination_control_precutoff",
+  "foundry_subdir": "smart-contracts",
+  "in_scope_src_prefixes": [
+    "src/Create2Deployer.sol",
+    "src/Kernel.sol",
+    "src/interfaces/",
+    "src/libraries/",
+    "src/modules/",
+    "src/packages/",
+    "src/policies/"
+  ]
+}

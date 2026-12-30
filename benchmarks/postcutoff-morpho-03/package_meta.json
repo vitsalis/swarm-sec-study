@@ -1,0 +1,16 @@
+{
+  "split": "dev_postcutoff",
+  "foundry_subdir": ".",
+  "in_scope_src_prefixes": [
+    "src/adapters/MidnightAdapter.sol",
+    "src/adapters/MidnightAdapterFactory.sol",
+    "src/adapters/interfaces/IMidnightAdapter.sol",
+    "src/adapters/interfaces/IMidnightAdapterFactory.sol",
+    "src/adapters/libraries/DurationsLib.sol",
+    "src/adapters/ratifiers/",
+    "src/VaultV2.sol",
+    "src/VaultV2Factory.sol",
+    "src/interfaces/",
+    "src/libraries/"
+  ]
+}

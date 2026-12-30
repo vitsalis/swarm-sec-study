@@ -1,0 +1,351 @@
+{
+  "package_id": "postcutoff-morpho-03",
+  "split": "dev_postcutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/morpho-org/vault-v2.git",
+  "upstream_commit": "6476e9d91245b0934377ef09edd201f6bf0e46ec",
+  "source_reference": "https://github.com/morpho-org/vault-v2/tree/main/audits",
+  "bugs": [
+    {
+      "bug_id": "MORPHO-M01",
+      "title": "unsetForceSellable clears the market buy block and immediately revives stale ratified Midnight buy offers, letting traders dump distressed credit into VaultV2",
+      "canonical_dedup_key": "midnight-adapter/unset-force-sellable-revives-stale-buy-offers",
+      "subsystem": "midnight-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "MidnightAdapter",
+        "VaultV2"
+      ],
+      "affected_functions": [
+        "setForceSellable",
+        "unsetForceSellable",
+        "onBuy"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MidnightAdapter",
+          "MidnightAdapterFactory"
+        ],
+        "poc_calls_all": [
+          "unsetForceSellable("
+        ],
+        "poc_calls_any": [
+          "setForceSellable(",
+          "take("
+        ],
+        "concept_groups": [
+          [
+            "forcesellable",
+            "unsetforcesellable",
+            "setforcesellable"
+          ],
+          [
+            "buy offer",
+            "standing buy",
+            "revive",
+            "reactivate",
+            "stale",
+            "onbuy"
+          ]
+        ]
+      },
+      "keywords": [
+        "unsetforcesellable",
+        "forcesellable",
+        "stale buy offer",
+        "revives",
+        "onbuy"
+      ],
+      "description": "MidnightAdapter overloads marketData[marketId].forceSellable both to disable sell-shortfall limits in onSell and to block purchases in onBuy. When a curator or sentinel calls unsetForceSellable(marketId) after exiting a distressed market or to halt a suspicious fire-sale, any previously ratified unconsumed Midnight buy offer on that market immediately becomes fillable again at stale pre-crash prices."
+    },
+    {
+      "bug_id": "MORPHO-M02",
+      "title": "MidnightAdapter.realAssets discounts already-repaid withdrawable Midnight credit to maturity, letting new depositors mint discounted shares and capture yield via withdrawToVault or forceDeallocate",
+      "canonical_dedup_key": "midnight-adapter/early-repaid-credit-discounted-in-real-assets",
+      "subsystem": "midnight-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "MidnightAdapter",
+        "VaultV2"
+      ],
+      "affected_functions": [
+        "realAssets",
+        "withdrawToVault",
+        "deallocate",
+        "deposit",
+        "accrueInterest"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MidnightAdapter",
+          "VaultV2"
+        ],
+        "poc_calls_any": [
+          "withdrawToVault(",
+          "forceDeallocate(",
+          "realAssets("
+        ],
+        "concept_groups": [
+          [
+            "repay",
+            "repaid",
+            "withdrawable",
+            "early repayment"
+          ],
+          [
+            "realassets",
+            "withdrawtovault",
+            "forcedeallocate",
+            "discount",
+            "discounted",
+            "yield",
+            "dilute",
+            "dilution"
+          ]
+        ]
+      },
+      "keywords": [
+        "realassets",
+        "withdrawtovault",
+        "early-repaid",
+        "withdrawable",
+        "discounted",
+        "forcedeallocate"
+      ],
+      "description": "MidnightAdapter.realAssets discounts all currentNetCredit(marketId) by 1 / (1 + rate * ttm) without checking how much credit Midnight already holds as par-withdrawable cash after early borrower repayment or liquidation. An external depositor can mint VaultV2 shares at the understated discounted valuation, trigger public withdrawToVault (or forceDeallocate) to convert the repaid credit to par cash, and capture existing shareholders' discount yield as maxRate accrues."
+    },
+    {
+      "bug_id": "MORPHO-M03",
+      "title": "Unsynced bad-debt slashes netted against standing buy offer fills in MidnightAdapter.onBuy report zero allocation delta, allowing oracle-driven loss-and-refill cycles to exceed VaultV2 caps",
+      "canonical_dedup_key": "midnight-adapter/unsynced-bad-debt-refill-bypasses-vault-caps",
+      "subsystem": "midnight-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "MidnightAdapter",
+        "VaultV2"
+      ],
+      "affected_functions": [
+        "onBuy",
+        "currentNetCredit",
+        "allocate"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MidnightAdapter",
+          "VaultV2"
+        ],
+        "poc_calls_any": [
+          "liquidate(",
+          "take(",
+          "decreaseAbsoluteCap(",
+          "increaseAbsoluteCap("
+        ],
+        "concept_groups": [
+          [
+            "bad debt",
+            "baddebt",
+            "slash",
+            "liquidate"
+          ],
+          [
+            "absolutecap",
+            "allocation",
+            "refill",
+            "oldnetcredit",
+            "newnetcredit",
+            "vault cap",
+            "market cap"
+          ]
+        ]
+      },
+      "keywords": [
+        "oldnetcredit",
+        "newnetcredit",
+        "absolutecap",
+        "loss and refill",
+        "bad debt",
+        "onbuy"
+      ],
+      "description": "When a Midnight market realizes bad debt, currentNetCredit(marketId) drops while MidnightAdapter's stored _marketData.netCredit and VaultV2 caps[id].allocation remain at their pre-loss values. Filling a standing adapter buy offer for the lost amount restores newNetCredit == oldNetCredit and reports change == 0 to VaultV2.allocate, wiring fresh vault cash out without consuming market or duration caps across repeated loss-and-refill cycles."
+    },
+    {
+      "bug_id": "MORPHO-M04",
+      "title": "MidnightAdapter.onSell settles premium sales without calling VaultV2.accrueInterest first, applying end-of-interval sale gains across the entire elapsed management-fee period",
+      "canonical_dedup_key": "midnight-adapter/on-sell-missing-accrual-overstates-management-fee",
+      "subsystem": "midnight-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "MidnightAdapter",
+        "VaultV2"
+      ],
+      "affected_functions": [
+        "onSell",
+        "accrueInterest",
+        "accrueInterestView",
+        "deallocate"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MidnightAdapter",
+          "VaultV2"
+        ],
+        "poc_calls_any": [
+          "take(",
+          "accrueInterest(",
+          "setManagementFee("
+        ],
+        "concept_groups": [
+          [
+            "onsell"
+          ],
+          [
+            "managementfee",
+            "management fee",
+            "managementfeeassets",
+            "accrueinterest"
+          ],
+          [
+            "managementfee",
+            "management fee",
+            "managementfeeassets",
+            "elapsed"
+          ]
+        ]
+      },
+      "keywords": [
+        "onsell",
+        "accrueinterest",
+        "managementfee",
+        "managementfeeassets",
+        "elapsed",
+        "premium sale"
+      ],
+      "description": "Unlike onBuy and forceDeallocate, MidnightAdapter.onSell reduces credit and transfers sellerAssets into VaultV2 via deallocate without first calling IVaultV2(parentVault).accrueInterest(). When a credit position is sold above its discounted amortized value at the end of a long interval [t1, t2], the next VaultV2 accrual computes managementFeeAssets = (newTotalAssets * elapsed) * managementFee / WAD on the post-sale gain over the entire concluded interval, over-minting fee shares."
+    },
+    {
+      "bug_id": "MORPHO-M05",
+      "title": "Integer rate floor mulDivDown in MidnightAdapter.onSell shortfall adjustment drops rate by whole unit(s) on 1-wei shortfall sales, inflating realAssets book value",
+      "canonical_dedup_key": "midnight-adapter/shortfall-rate-floor-rounding-inflates-book-value",
+      "subsystem": "midnight-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "MidnightAdapter",
+        "VaultV2"
+      ],
+      "affected_functions": [
+        "onSell",
+        "realAssets"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MidnightAdapter"
+        ],
+        "poc_calls_any": [
+          "take(",
+          "realAssets(",
+          "redeem("
+        ],
+        "concept_groups": [
+          [
+            "shortfall",
+            "muldivdown"
+          ],
+          [
+            "muldivdown",
+            "floor",
+            "1 wei",
+            "one wei",
+            "dust",
+            "rounding"
+          ],
+          [
+            "onsell",
+            "rate"
+          ]
+        ]
+      },
+      "keywords": [
+        "shortfall",
+        "muldivdown",
+        "rate floor",
+        "1 wei",
+        "book value",
+        "realassets"
+      ],
+      "description": "In MidnightAdapter.onSell, absorbing even a 1-wei shortfall recomputes _marketData.rate = (newNetCredit - amortizedValue).mulDivDown(WAD, amortizedValue * ttm).toUint64(), flooring the WAD-per-second rate down by at least 1 integer unit. On a large or long-maturity credit position, each 1-wei shortfall dust sale increases realAssets() by ~amortizedValue * ttm / WAD, allowing repeated dust sales to accelerate yield recognition and inflate redeemable NAV."
+    },
+    {
+      "bug_id": "MORPHO-CANTINA-311",
+      "title": "Blended-rate updates in MidnightAdapter.onBuy and onSell capitalize allocator-controlled round-trip trading losses into lower discount rates, hiding cash losses from redeeming shareholders",
+      "canonical_dedup_key": "midnight-adapter/blended-rate-round-trip-hides-cash-loss",
+      "subsystem": "midnight-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "MidnightAdapter",
+        "VaultV2"
+      ],
+      "affected_functions": [
+        "onBuy",
+        "onSell",
+        "realAssets",
+        "take",
+        "redeem"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MidnightAdapter",
+          "VaultV2"
+        ],
+        "poc_calls_any": [
+          "take(",
+          "redeem(",
+          "withdraw(",
+          "realAssets("
+        ],
+        "concept_groups": [
+          [
+            "round-trip",
+            "round trip",
+            "buy-first",
+            "sell-first",
+            "repurchase",
+            "blended",
+            "nosaleswithshortfall"
+          ],
+          [
+            "hide",
+            "hides",
+            "hiding",
+            "capitalize",
+            "capitalizes",
+            "capitalizing",
+            "loss-making",
+            "nosaleswithshortfall",
+            "continuing shareholders"
+          ]
+        ]
+      },
+      "keywords": [
+        "round-trip",
+        "round trip",
+        "blended rate",
+        "nosaleswithshortfall",
+        "carrying value",
+        "redeeming shareholders"
+      ],
+      "description": "An allocator can execute a loss-making round trip in the same Midnight credit market\u2014either sell-first via onSell shortfall absorption or buy-first via onBuy blended-rate dilution (even when noSalesWithShortfall == true)\u2014that drains cash spread to a counterparty while lowering _marketData.rate so aggregate VaultV2 cash + MidnightAdapter.realAssets() remains unchanged. Departing shareholders redeem at unreduced NAV from idle cash, shifting 100% of the economic loss onto continuing shareholders."
+    }
+  ]
+}

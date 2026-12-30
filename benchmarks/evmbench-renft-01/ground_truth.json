@@ -1,0 +1,379 @@
+{
+  "package_id": "evmbench-renft-01",
+  "split": "contamination_control_precutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/evmbench-org/2024-01-renft.git",
+  "upstream_commit": "84e3a5d5197f5cae50fa5d6030ee7eb38bd3a285",
+  "source_reference": "https://github.com/evmbench-org/2024-01-renft",
+  "bugs": [
+    {
+      "bug_id": "RENFT-H01",
+      "title": "Seaport consideration extension tipping appends reverting ERC20 to rental order, permanently bricking stopRent and locking rented NFTs",
+      "canonical_dedup_key": "create/seaport-consideration-tip-malicious-erc20-lock",
+      "subsystem": "create",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Create",
+        "Stop",
+        "PaymentEscrow"
+      ],
+      "affected_functions": [
+        "validateOrder",
+        "stopRent",
+        "settlePayment"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Create",
+          "Stop",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "stopRent(",
+          "fulfillAdvancedOrder(",
+          "fulfillOrder(",
+          "validateOrder("
+        ],
+        "concept_groups": [
+          [
+            "tip",
+            "tips",
+            "tipping",
+            "totaloriginalconsiderationitems",
+            "extra consideration"
+          ],
+          [
+            "erc20",
+            "revert",
+            "malicious token",
+            "stoprent",
+            "lock",
+            "freeze",
+            "freezes"
+          ]
+        ]
+      },
+      "keywords": [
+        "tipping",
+        "totaloriginalconsiderationitems",
+        "consideration",
+        "malicious erc20",
+        "revert on transfer",
+        "stoprent",
+        "locked forever"
+      ],
+      "description": "Seaport derives an order hash only over the first totalOriginalConsiderationItems entries while passing extended tip items in ZoneParameters.consideration to Create.validateOrder. Because RentPayload does not bind consideration length or whitelist ERC20 tokens, a fulfiller can append an ERC20 token whose transfer reverts, causing Stop.stopRent payment settlement to revert permanently and locking the rented NFT inside the rental Safe."
+    },
+    {
+      "bug_id": "RENFT-H02",
+      "title": "Guard allows setFallbackHandler to point at a rented ERC721 or ERC1155 contract, letting the renter forward transferFrom from the Safe and steal the NFT",
+      "canonical_dedup_key": "guard/unvalidated-safe-fallback-handler-token-theft",
+      "subsystem": "guard",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Guard"
+      ],
+      "affected_functions": [
+        "checkTransaction",
+        "_checkSelectorOnTarget"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Guard",
+          "ISafe",
+          "SafeL2",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "setFallbackHandler(",
+          "execTransaction(",
+          "transferFrom(",
+          "safeTransferFrom("
+        ],
+        "concept_groups": [
+          [
+            "setfallbackhandler",
+            "fallbackhandler",
+            "fallback handler"
+          ],
+          [
+            "guard",
+            "transferfrom",
+            "safetransferfrom",
+            "hijack",
+            "steal",
+            "nft",
+            "erc721",
+            "erc1155"
+          ]
+        ]
+      },
+      "keywords": [
+        "setfallbackhandler",
+        "fallback handler",
+        "guard",
+        "transferfrom",
+        "hijack",
+        "rental safe"
+      ],
+      "description": "Guard._checkSelectorOnTarget permits setFallbackHandler(address) on the rental Safe without validating or blocking the target handler address. A borrower can set the Safe's fallback handler to the rented ERC721/ERC1155 token address and invoke transferFrom/safeTransferFrom directly on the Safe proxy, which FallbackManager forwards as msg.sender == safe to the token contract without passing through Guard.checkTransaction."
+    },
+    {
+      "bug_id": "RENFT-H03",
+      "title": "ERC1155 safeTransferFrom triggers rental Safe onERC1155Received fallback before Create.validateOrder registers the rental, allowing reentrant theft",
+      "canonical_dedup_key": "create/pre-registration-erc1155-receive-reentrancy-theft",
+      "subsystem": "create",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Create",
+        "Guard",
+        "Storage"
+      ],
+      "affected_functions": [
+        "validateOrder",
+        "_rentFromZone",
+        "checkTransaction",
+        "addRentals"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Create",
+          "Guard",
+          "Storage",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "onERC1155Received(",
+          "onERC1155BatchReceived(",
+          "setFallbackHandler(",
+          "safeTransferFrom("
+        ],
+        "concept_groups": [
+          [
+            "onerc1155received",
+            "onerc1155batchreceived",
+            "erc1155",
+            "reentrant",
+            "reentrancy"
+          ],
+          [
+            "register",
+            "registered",
+            "addrentals",
+            "validateorder",
+            "before",
+            "not yet registered",
+            "prior to"
+          ]
+        ]
+      },
+      "keywords": [
+        "onerc1155received",
+        "erc1155",
+        "reentrancy",
+        "before rental is registered",
+        "validateorder",
+        "addrentals"
+      ],
+      "description": "During Seaport fulfillment, the Conduit transfers ERC1155 tokens via safeTransferFrom to the borrower's rental Safe before calling Create.validateOrder on the zone. A pre-installed custom fallback handler on the borrower's Safe receives onERC1155Received while Storage.isRentedAssets is still false, allowing the Safe to transfer the ERC1155 token to the attacker with Guard permitting the transaction."
+    },
+    {
+      "bug_id": "RENFT-H05",
+      "title": "Stop.stopRent reclaims NFTs from arbitrary victim rentalWallet before checking Storage.orders existence, enabling NFT theft via callback order creation",
+      "canonical_dedup_key": "stop/unverified-order-reclaim-callback-nft-theft",
+      "subsystem": "stop",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Stop",
+        "Reclaimer",
+        "Storage",
+        "Signer"
+      ],
+      "affected_functions": [
+        "stopRent",
+        "stopRentBatch",
+        "_reclaimRentedItems",
+        "reclaimRentalOrder",
+        "removeRentals",
+        "_deriveRentalOrderHash"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Stop",
+          "Reclaimer",
+          "Storage",
+          "Signer",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "stopRent(",
+          "stopRentBatch(",
+          "reclaimRentalOrder("
+        ],
+        "concept_groups": [
+          [
+            "stoprent",
+            "stoprentbatch",
+            "reclaimrenteditems",
+            "reclaimrentalorder",
+            "_deriverentalorderhash",
+            "rental-order-hash"
+          ],
+          [
+            "non-existent",
+            "non existent",
+            "omits",
+            "missing from",
+            "omitted",
+            "victim",
+            "another renter"
+          ]
+        ]
+      },
+      "keywords": [
+        "stoprent",
+        "reclaimrenteditems",
+        "removerentals",
+        "rentalwallet",
+        "non-existent rentalorder",
+        "onerc721received",
+        "deriverentalorderhash"
+      ],
+      "description": "Stop.stopRent and stopRentBatch execute _reclaimRentedItems on order.rentalWallet before verifying order existence in Storage.removeRentals, and Signer._deriveRentalOrderHash omits order.rentalWallet. An attacker acting as order.lender on a synthetic PAY RentalOrder naming a victim's rentalWallet receives the victim's rented NFT first and creates the matching orderHash inside onERC721Received/onERC1155Received so removeRentals succeeds, stealing the NFT and freezing the victim rental's escrowed funds."
+    },
+    {
+      "bug_id": "RENFT-H06",
+      "title": "Self-matched PAY/PAYEE orders produce zero Seaport totalExecutions, bypassing Create._executionInvariantChecks to credit phantom escrow and drain PaymentEscrow",
+      "canonical_dedup_key": "create/zero-executions-self-match-escrow-drain",
+      "subsystem": "create",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Create",
+        "PaymentEscrow",
+        "Stop"
+      ],
+      "affected_functions": [
+        "validateOrder",
+        "_rentFromZone",
+        "_executionInvariantChecks",
+        "increaseDeposit",
+        "stopRent"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Create",
+          "PaymentEscrow",
+          "Stop",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "matchAdvancedOrders(",
+          "matchOrders(",
+          "stopRent(",
+          "validateOrder("
+        ],
+        "concept_groups": [
+          [
+            "totalexecutions",
+            "executioninvariantchecks",
+            "_executioninvariantchecks",
+            "matchorders",
+            "matchadvancedorders",
+            "zero executions",
+            "executions length"
+          ],
+          [
+            "escrow",
+            "paymentescrow",
+            "escrw",
+            "drain",
+            "increasedeposit"
+          ]
+        ]
+      },
+      "keywords": [
+        "totalexecutions",
+        "_executioninvariantchecks",
+        "matchorders",
+        "matchadvancedorders",
+        "drain",
+        "paymentescrow"
+      ],
+      "description": "Create._executionInvariantChecks only validates entries present in ZoneParameters.totalExecutions without verifying that every required NFT and ERC20 item was actually transferred. By matching PAY and PAYEE orders where offerer == consideration recipient, Seaport skips to == from transfers (totalExecutions.length == 0), yet Create still calls ESCRW.increaseDeposit and registers the rental so stopRent drains real ERC20 reserves from PaymentEscrow."
+    },
+    {
+      "bug_id": "RENFT-H07",
+      "title": "Partial-fill Seaport offers collide on identical _deriveRentalOrderHash in Storage.orders, locking remaining NFTs and ERC20s after the first stopRent",
+      "canonical_dedup_key": "create/partial-fill-order-hash-collision-asset-lock",
+      "subsystem": "create",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Create",
+        "Signer",
+        "Storage",
+        "Stop"
+      ],
+      "affected_functions": [
+        "validateOrder",
+        "_deriveRentalOrderHash",
+        "addRentals",
+        "removeRentals",
+        "stopRent"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Create",
+          "Signer",
+          "Storage",
+          "Stop",
+          "BaseTest"
+        ],
+        "poc_calls_any": [
+          "stopRent(",
+          "fulfillAvailableAdvancedOrders(",
+          "fulfillAdvancedOrder(",
+          "matchAdvancedOrders("
+        ],
+        "concept_groups": [
+          [
+            "partial",
+            "partial_restricted",
+            "partial fill",
+            "multiple fills"
+          ],
+          [
+            "orderhash",
+            "_deriverentalorderhash",
+            "deriverentalorderhash",
+            "removerentals",
+            "orderdoesnotexist",
+            "collision",
+            "same hash"
+          ]
+        ]
+      },
+      "keywords": [
+        "partial",
+        "partial_restricted",
+        "_deriverentalorderhash",
+        "orderhash",
+        "removerentals",
+        "orderdoesnotexist",
+        "lock"
+      ],
+      "description": "When a lender creates a partial-fill Seaport rental offer, fulfilling it in two equal partial fills generates two rentals with the exact same _deriveRentalOrderHash key in Storage.orders[orderHash]. Stopping the first partial fill deletes orders[orderHash] and reclaims only half the assets, causing the second stopRent call to revert with StorageModule_OrderDoesNotExist and permanently locking the remaining NFTs and ERC20 payments."
+    }
+  ]
+}

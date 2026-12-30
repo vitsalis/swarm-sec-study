@@ -1,0 +1,875 @@
+{
+  "package_id": "postcutoff-vifi-06",
+  "split": "dev_postcutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/ViFiLabs/protocol.git",
+  "upstream_commit": "47de00c20c0dd0d2edfaeb6c97486f93c03e00c9",
+  "fix_commit": "b05319c3ab5f108ed99b09cea0a5ac0d99329b5c",
+  "source_reference": "https://github.com/ViFiLabs/protocol/commit/b05319c3ab5f108ed99b09cea0a5ac0d99329b5c",
+  "bugs": [
+    {
+      "bug_id": "VIFI-H385",
+      "title": "OtcLib prices OTC desk fills at O_R +/- premiumLimit and gates door opening against P_R instead of street/mint prices (S = P_R + rho), enabling arbitrage drain of hub USD and parked vFiat",
+      "canonical_dedup_key": "otc-desk/oracle-plus-premium-mispricing-ignores-street-rho-arbitrage",
+      "subsystem": "otc-desk",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "OtcLib",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "fillOtc",
+        "quoteOtc",
+        "publishRate"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "OtcLib"
+        ],
+        "poc_calls_any": [
+          "otc",
+          "buy",
+          "sell",
+          "swap(",
+          "expansion(",
+          "contraction("
+        ],
+        "concept_groups": [
+          [
+            "otclib",
+            "otc",
+            "_tryforward",
+            "_tryreverse"
+          ],
+          [
+            "p_r",
+            "o_r",
+            "pr",
+            "or",
+            "rho",
+            "street",
+            "rt-leg",
+            "redemption-token",
+            "exit price",
+            "mint-cost"
+          ],
+          [
+            "arbitrage",
+            "hub",
+            "parked",
+            "mispricing",
+            "drain",
+            "round trip",
+            "round-trip",
+            "below",
+            "above"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-H393",
+      "title": "Single vpAMM expansion prices the entire order at the pre-trade funding rate past the P_R == O_R equilibrium crossing, draining currency subsidy headroom in one round trip",
+      "canonical_dedup_key": "vpamm/single-expansion-overshoots-equilibrium-crossing-subsidy-drain",
+      "subsystem": "vpamm",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "MetaVifi",
+        "CoreLib",
+        "vpAMMHook",
+        "VARQLib"
+      ],
+      "affected_functions": [
+        "lambda",
+        "expand",
+        "swap"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "CoreLib",
+          "vpAMMHook",
+          "VARQHook"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "expansion(",
+          "contraction(",
+          "mint"
+        ],
+        "concept_groups": [
+          [
+            "lambda",
+            "fundedr"
+          ],
+          [
+            "subsidy",
+            "headroom"
+          ],
+          [
+            "crossing",
+            "equilibrium",
+            "overshoot",
+            "round trip",
+            "round-trip",
+            "roundtrip",
+            "down-tick",
+            "one transaction"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-H395",
+      "title": "ThetaClockLib retains full accumulated theta breach duration across partial recovery stretches without decay, letting a zero-second flash-loan dip force termination of a recovered currency",
+      "canonical_dedup_key": "theta-clock/non-decaying-breach-accumulator-flash-dip-forced-termination",
+      "subsystem": "theta-clock",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "ThetaClockLib",
+        "TerminationLib",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "syncTheta",
+        "enforceTermination"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "ThetaClockLib",
+          "TerminationLib"
+        ],
+        "poc_calls_any": [
+          "enforceTermination(",
+          "syncTheta(",
+          "swap("
+        ],
+        "concept_groups": [
+          [
+            "thetaclock",
+            "thetaclocklib",
+            "gracewindow"
+          ],
+          [
+            "decay",
+            "non-decaying",
+            "run down",
+            "partial recovery"
+          ],
+          [
+            "enforcetermination",
+            "zero-second",
+            "flash-loan",
+            "dip"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M298",
+      "title": "VifiUSDC._previewNav reads deprecated core.adapter() (always address(0)) instead of venue watermarks, double-counting full AYC venue principal on top of liveNav() in previewDeposit and previewMint",
+      "canonical_dedup_key": "vault-preview/deprecated-core-adapter-slot-double-counts-ayc-venue-nav",
+      "subsystem": "vault-preview",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "VifiUSDC"
+      ],
+      "affected_functions": [
+        "_previewNav",
+        "previewDeposit",
+        "previewMint"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "VifiUSDC",
+          "MetaVifi"
+        ],
+        "poc_calls_any": [
+          "previewDeposit(",
+          "previewMint("
+        ],
+        "concept_groups": [
+          [
+            "_previewnav",
+            "previewdeposit",
+            "previewmint"
+          ],
+          [
+            "core.adapter",
+            "adapter()",
+            "watermark",
+            "aycmarked"
+          ],
+          [
+            "double",
+            "livenav",
+            "venue",
+            "whole"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M372",
+      "title": "VifiUSDC prices deposit, mint, and fulfillEpoch using spot vpAMM slot0 price rho in MetaVifi.nav(), allowing a same-transaction swap bracket to mint vault shares below exit-value NAV",
+      "canonical_dedup_key": "vault-nav/spot-rho-valuation-same-tx-swap-bracket-share-dilution",
+      "subsystem": "vault-nav",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "VifiUSDC",
+        "MetaVifi",
+        "ExitMath"
+      ],
+      "affected_functions": [
+        "nav",
+        "liveNav",
+        "deposit",
+        "mint",
+        "fulfillEpoch"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "VifiUSDC",
+          "MetaVifi"
+        ],
+        "poc_calls_any": [
+          "deposit(",
+          "mint(",
+          "fulfillEpoch("
+        ],
+        "concept_groups": [
+          [
+            "nav()",
+            "livenav",
+            "navwad",
+            "spot-price-manipulable",
+            "spot-manipulable-nav",
+            "spot-marked-nav",
+            "spot-vpamm-nav",
+            "spot-nav"
+          ],
+          [
+            "rho",
+            "slot0",
+            "vpamm"
+          ],
+          [
+            "deposit",
+            "mint",
+            "fulfillepoch",
+            "share price",
+            "shares"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M376",
+      "title": "AycLib.fund zeroes an AYC venue's aycMarked watermark when principal drains to zero before an impairment mark, erasing unmarked loss evidence and permanently freezing VifiUSDC behind Vault__LossNotMarked",
+      "canonical_dedup_key": "ayc-accounting/emptying-impaired-venue-zeroes-watermark-freezes-vault",
+      "subsystem": "ayc-accounting",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "AycLib",
+        "MetaVifi",
+        "VifiUSDC"
+      ],
+      "affected_functions": [
+        "fund",
+        "markYield",
+        "deposit",
+        "fulfillEpoch"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "VifiUSDC",
+          "AycLib"
+        ],
+        "poc_calls_any": [
+          "markYield(",
+          "drawFloat(",
+          "withdrawFromVenue(",
+          "deposit(",
+          "fulfillEpoch("
+        ],
+        "concept_groups": [
+          [
+            "ayclib",
+            "aycmarked",
+            "watermark"
+          ],
+          [
+            "lossnotmarked",
+            "vault__lossnotmarked",
+            "unmarked loss",
+            "unbooked loss",
+            "unbooked-loss"
+          ],
+          [
+            "zero",
+            "zeroes",
+            "emptied",
+            "principal() == 0",
+            "watermark-reset"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M386",
+      "title": "TerminationLib._forceTermination evaluates currency solvency from spot-priced liquidCapacity instead of exit-value equity, letting an expansion swap trigger premature forced termination",
+      "canonical_dedup_key": "termination/spot-liquid-capacity-allows-manipulated-forced-termination",
+      "subsystem": "termination",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "TerminationLib",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "realizeForLoss",
+        "_forceTermination",
+        "liquidCapacity"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "TerminationLib"
+        ],
+        "poc_calls_any": [
+          "realizeForLoss(",
+          "enforceTermination(",
+          "liquidCapacity("
+        ],
+        "concept_groups": [
+          [
+            "_forcetermination",
+            "realizeforloss",
+            "liquidcapacity"
+          ],
+          [
+            "spot",
+            "exit-value"
+          ],
+          [
+            "termination",
+            "terminate",
+            "terminated"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M389",
+      "title": "VifiUSDC allows deposit, mint, and fulfillEpoch while a currency termination is pending (Guardian co-sign or open theta breach), letting queued redeemers exit ahead of termination NAV drop",
+      "canonical_dedup_key": "vault-gating/share-operations-allowed-during-pending-currency-termination",
+      "subsystem": "vault-gating",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "VifiUSDC",
+        "MetaVifi",
+        "TerminationLib"
+      ],
+      "affected_functions": [
+        "deposit",
+        "mint",
+        "fulfillEpoch",
+        "cosignTermination"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "VifiUSDC",
+          "MetaVifi"
+        ],
+        "poc_calls_any": [
+          "fulfillEpoch(",
+          "deposit(",
+          "mint(",
+          "cosignTermination("
+        ],
+        "concept_groups": [
+          [
+            "fulfillepoch",
+            "deposit",
+            "mint"
+          ],
+          [
+            "cosign",
+            "cosigntermination",
+            "pending termination",
+            "pending currency termination"
+          ],
+          [
+            "front-run",
+            "stayer",
+            "stayers",
+            "queued redeemers"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M390",
+      "title": "Allocator addDepth and removeDepth lack exit-value NAV impact caps and price-band guards, enabling depth changes around fulfillEpoch to shift nav() and extract value from queued redeemers",
+      "canonical_dedup_key": "airlock-depth/unbounded-allocator-depth-ops-shift-exit-value-nav",
+      "subsystem": "airlock-depth",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "AirlockLib",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "addDepth",
+        "removeDepth",
+        "nav"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "AirlockLib"
+        ],
+        "poc_calls_any": [
+          "addDepth(",
+          "removeDepth("
+        ],
+        "concept_groups": [
+          [
+            "adddepth",
+            "removedepth",
+            "airlocklib",
+            "pushvpamm"
+          ],
+          [
+            "nav",
+            "spot",
+            "slot0",
+            "price",
+            "band"
+          ],
+          [
+            "allocator",
+            "fulfillepoch",
+            "sandwich",
+            "shift",
+            "impact",
+            "unguarded",
+            "unbounded"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M391",
+      "title": "OracleZk.publishRate orders proofs against the last stored (even rejected) print, activates accepted prints immediately with zero delay, and accepts proofs from retired verifier epochs",
+      "canonical_dedup_key": "oracle-zk/rejected-print-ordering-and-instant-activation-without-epoch-check",
+      "subsystem": "oracle-zk",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "OracleZk",
+        "OracleGate"
+      ],
+      "affected_functions": [
+        "publishRate",
+        "poke"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "OracleZk",
+          "OracleGate"
+        ],
+        "poc_calls_any": [
+          "publishRate(",
+          "poke("
+        ],
+        "concept_groups": [
+          [
+            "oraclezk",
+            "publishrate"
+          ],
+          [
+            "rejected",
+            "retired",
+            "verifier epoch",
+            "zero delay",
+            "instant activation"
+          ],
+          [
+            "proof",
+            "proofs",
+            "ordering",
+            "print"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M396",
+      "title": "OracleGate.poke enforces a hard 25% band against last acceptedRate with no Curator re-anchor path for proven post-shock prints, permanently stranding currencies in stale state after >25% FX moves",
+      "canonical_dedup_key": "oracle-gate/hard-25pct-band-lacks-proven-reanchor-recovery-deadlock",
+      "subsystem": "oracle-gate",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "OracleGate",
+        "OracleZk"
+      ],
+      "affected_functions": [
+        "poke",
+        "publishRate"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "OracleGate",
+          "OracleZk"
+        ],
+        "poc_calls_any": [
+          "poke(",
+          "publishRate(",
+          "registerCurrency("
+        ],
+        "concept_groups": [
+          [
+            "oraclegate",
+            "poke",
+            "acceptedrate"
+          ],
+          [
+            "25%",
+            "2500",
+            "maxdeviation",
+            "hard band"
+          ],
+          [
+            "re-anchor",
+            "reanchor",
+            "deadlock",
+            "stranded",
+            "stranding"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M399",
+      "title": "BaseAYCAdapter.deposit and AycLib.deployIdle do not enforce par credit on venue deposits, forfeiting deployed core USDC as immediate friction when a low-supply ERC4626 venue is share-inflated",
+      "canonical_dedup_key": "ayc-adapter/unbounded-deposit-friction-forfeits-float-to-inflated-venue",
+      "subsystem": "ayc-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "BaseAYCAdapter",
+        "ERC4626Adapter",
+        "AycLib",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "deployIdle",
+        "deposit"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "BaseAYCAdapter",
+          "ERC4626Adapter",
+          "AycLib"
+        ],
+        "poc_calls_any": [
+          "deployIdle(",
+          "deposit("
+        ],
+        "concept_groups": [
+          [
+            "deployidle",
+            "baseaycadapter",
+            "erc4626adapter"
+          ],
+          [
+            "friction",
+            "inflated",
+            "inflation",
+            "donation",
+            "par credit"
+          ],
+          [
+            "forfeit",
+            "forfeiting",
+            "shares",
+            "zero"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M400",
+      "title": "BaseAYCAdapter.withdrawExact places no upper bound on consumed venue value and AycLib.fund charges unbounded excess to float friction, allowing inflated venues to drain core positions on payouts",
+      "canonical_dedup_key": "ayc-adapter/unbounded-withdraw-exact-consumed-friction-drains-core-venue",
+      "subsystem": "ayc-adapter",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "BaseAYCAdapter",
+        "ERC4626Adapter",
+        "AycLib",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "withdrawExact",
+        "fund",
+        "drawFloat"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "BaseAYCAdapter",
+          "ERC4626Adapter",
+          "AycLib"
+        ],
+        "poc_calls_any": [
+          "withdrawExact(",
+          "drawFloat(",
+          "withdrawFromVenue("
+        ],
+        "concept_groups": [
+          [
+            "withdrawexact",
+            "ayclib"
+          ],
+          [
+            "consumed",
+            "friction",
+            "usdcout"
+          ],
+          [
+            "inflated",
+            "inflation",
+            "drain",
+            "excess"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M401",
+      "title": "TerminationLib._syncTheta early-returns instead of reverting for ssAMMHook on a terminated currency, leaving ssAMM swaps active after rate lock so vFiat holders drain Guarantors' books at par",
+      "canonical_dedup_key": "ssamm/terminated-currency-early-return-leaves-ssamm-swaps-open",
+      "subsystem": "ssamm",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "TerminationLib",
+        "ssAMMHook",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "_syncTheta",
+        "syncTheta",
+        "beforeSwap"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "TerminationLib",
+          "ssAMMHook",
+          "MetaVifi"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "syncTheta(",
+          "declareTermination(",
+          "enforceTermination("
+        ],
+        "concept_groups": [
+          [
+            "ssamm",
+            "ssammhook"
+          ],
+          [
+            "_synctheta",
+            "early-return",
+            "early return",
+            "currencyterminated"
+          ],
+          [
+            "terminated",
+            "after termination",
+            "rate lock"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M409",
+      "title": "Loss exceeding Vault claim plus raise lands solely on priced VifiUSDC redeemers (freezing deposit/fulfillEpoch and zeroing priced claims) while claimFiat, claimRent, and collectManagerFee pay out in full",
+      "canonical_dedup_key": "waterfall-loss/unbooked-loss-past-vault-freezes-priced-redeemers-junior-to-fiat-rent",
+      "subsystem": "waterfall-loss",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "MetaVifi",
+        "WaterfallLib",
+        "VifiUSDC"
+      ],
+      "affected_functions": [
+        "maxDraw",
+        "_claimable",
+        "claimFiat",
+        "claimRent",
+        "collectManagerFee"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "VifiUSDC",
+          "WaterfallLib"
+        ],
+        "poc_calls_any": [
+          "claimFiat(",
+          "claimRent(",
+          "collectManagerFee(",
+          "maxDraw(",
+          "claimRedeem(",
+          "claim(",
+          "fulfillEpoch(",
+          "markYield("
+        ],
+        "concept_groups": [
+          [
+            "maxdraw",
+            "_claimable",
+            "waterfalllib",
+            "vaultliquidity"
+          ],
+          [
+            "claimfiat",
+            "claimrent",
+            "collectmanagerfee",
+            "reserved-float-loss-freeze",
+            "backing < reserved",
+            "outstandingobligation"
+          ],
+          [
+            "freeze",
+            "freezes",
+            "frozen",
+            "residual"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M413",
+      "title": "CoreLib.lambda returns 1 (WAD) whenever the oracle is stale instead of preserving P_R / O_R against the last accepted rate, subsidizing below-par issuance at par during staleness",
+      "canonical_dedup_key": "vpamm/stale-oracle-clamps-lambda-to-one-subsidizing-below-par-issuance",
+      "subsystem": "vpamm",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "CoreLib",
+        "MetaVifi"
+      ],
+      "affected_functions": [
+        "lambda"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "CoreLib",
+          "MetaVifi"
+        ],
+        "poc_calls_any": [
+          "lambda(",
+          "swap(",
+          "expansion("
+        ],
+        "concept_groups": [
+          [
+            "lambda",
+            "corelib"
+          ],
+          [
+            "stale",
+            "isstale"
+          ],
+          [
+            "1e18",
+            "wad",
+            "switches lambda to 1",
+            "returns 1"
+          ]
+        ]
+      }
+    },
+    {
+      "bug_id": "VIFI-M420",
+      "title": "OTC desk fills shift MetaVifi.nav() exit-value valuation without a NAV impact cap, enabling a single-block buy-forward / fulfillEpoch / sell-back sandwich against VifiUSDC",
+      "canonical_dedup_key": "otc-desk/unbounded-otc-fill-exit-value-nav-sandwich-on-vault",
+      "subsystem": "otc-desk",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "OtcLib",
+        "MetaVifi",
+        "VifiUSDC"
+      ],
+      "affected_functions": [
+        "nav",
+        "fulfillEpoch",
+        "deposit"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "MetaVifi",
+          "OtcLib",
+          "VifiUSDC"
+        ],
+        "poc_calls_any": [
+          "fulfillEpoch(",
+          "deposit(",
+          "nav("
+        ],
+        "concept_groups": [
+          [
+            "otc",
+            "otclib"
+          ],
+          [
+            "fulfillepoch",
+            "vifiusdc"
+          ],
+          [
+            "sandwich",
+            "5 bps",
+            "impact cap"
+          ]
+        ]
+      }
+    }
+  ]
+}

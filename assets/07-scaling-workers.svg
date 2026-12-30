@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 378" width="880" height="378" role="img" aria-label="Side-by-side $192 scaling sweeps on Gemstone and libwebp, one run per width">
+  <defs>
+    <pattern id="g7p-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F4F4F5" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="376" fill="#FFFFFF"/>
+  <rect x="1" y="49" width="878" height="328" fill="url(#g7p-grid)"/>
+  <rect x="1" y="1" width="878" height="376" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <line x1="1" y1="48" x2="879" y2="48" stroke="#111111" stroke-width="1.2"/>
+
+  <text x="24" y="31" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#111111">16 workers paid off on Gemstone, came up empty on libwebp</text>
+  <text x="856" y="31" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.2" font-weight="600" fill="#52525B">$192 TOTAL · 1 RUN EACH</text>
+  <rect x="24" y="66" width="406" height="292" rx="4" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.3"/>
+  <text x="42" y="93" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#111111">Gemstone (Solidity)</text>
+  <text x="412" y="93" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="600" fill="#52525B">6 KNOWN BUGS</text>
+  <text x="42" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" fill="#71717A">WORKERS</text>
+  <text x="162" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" fill="#71717A">RUNTIME</text>
+  <text x="412" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" fill="#71717A">BUGS</text>
+  <rect x="36" y="130" width="382" height="44" rx="3.5" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="46" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">1w</text>
+  <text x="82" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($192/w)</text>
+  <rect x="162" y="141" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="162" y="141" width="128.6" height="22" rx="3" fill="#111111"/>
+  <text x="298.6" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#111111">18.5h</text>
+  <text x="406" y="158" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">4/6</text>
+  <rect x="36" y="184" width="382" height="44" rx="3.5" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="46" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">4w</text>
+  <text x="82" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($48/w)</text>
+  <rect x="162" y="195" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="162" y="195" width="30.7" height="22" rx="3" fill="#2563EB"/>
+  <text x="200.7" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#2563EB">4.4h</text>
+  <text x="406" y="212" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">4/6</text>
+  <rect x="36" y="238" width="382" height="44" rx="3.5" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="46" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">12w</text>
+  <text x="82" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($16/w)</text>
+  <rect x="162" y="249" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="162" y="249" width="11.3" height="22" rx="3" fill="#2563EB"/>
+  <text x="181.3" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#2563EB">1.6h</text>
+  <text x="406" y="266" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">4/6</text>
+  <rect x="36" y="292" width="382" height="44" rx="3.5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="46" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">16w</text>
+  <text x="82" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($12/w)</text>
+  <rect x="162" y="303" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="162" y="303" width="10.0" height="22" rx="3" fill="#2563EB"/>
+  <text x="180.0" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#2563EB">1.1h</text>
+  <text x="406" y="320" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#1D4ED8">5/6</text>
+  <rect x="450" y="66" width="406" height="292" rx="4" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.3"/>
+  <text x="468" y="93" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#111111">libwebp (C)</text>
+  <text x="838" y="93" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="600" fill="#52525B">5 KNOWN BUGS</text>
+  <text x="468" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" fill="#71717A">WORKERS</text>
+  <text x="588" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" fill="#71717A">RUNTIME</text>
+  <text x="838" y="118" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" fill="#71717A">BUGS</text>
+  <rect x="462" y="130" width="382" height="44" rx="3.5" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="472" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">1w</text>
+  <text x="508" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($192/w)</text>
+  <rect x="588" y="141" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="588" y="141" width="116.0" height="22" rx="3" fill="#111111"/>
+  <text x="712.0" y="158" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#111111">16.7h</text>
+  <text x="832" y="158" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">1/5</text>
+  <rect x="462" y="184" width="382" height="44" rx="3.5" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="472" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">4w</text>
+  <text x="508" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($48/w)</text>
+  <rect x="588" y="195" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="588" y="195" width="28.5" height="22" rx="3" fill="#2563EB"/>
+  <text x="624.5" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#2563EB">4.1h</text>
+  <text x="832" y="212" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">1/5</text>
+  <rect x="462" y="238" width="382" height="44" rx="3.5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2"/>
+  <text x="472" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">12w</text>
+  <text x="508" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($16/w)</text>
+  <rect x="588" y="249" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="588" y="249" width="10.0" height="22" rx="3" fill="#2563EB"/>
+  <text x="606.0" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#2563EB">1.3h</text>
+  <text x="832" y="266" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#1D4ED8">1/5</text>
+  <rect x="462" y="292" width="382" height="44" rx="3.5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2"/>
+  <text x="472" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#111111">16w</text>
+  <text x="508" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#52525B">($12/w)</text>
+  <rect x="588" y="303" width="184" height="22" rx="3" fill="#F4F4F5"/>
+  <rect x="588" y="303" width="10.0" height="22" rx="3" fill="#DC2626"/>
+  <text x="606.0" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="13.5" font-weight="700" fill="#DC2626">0.8h</text>
+  <text x="832" y="320" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#B91C1C">0/5</text>
+</svg>

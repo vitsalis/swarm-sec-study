@@ -1,0 +1,327 @@
+{
+  "package_id": "holdout-bento4-10",
+  "split": "holdout_postcutoff",
+  "domain": "cpp",
+  "upstream_repo": "https://github.com/axiomatic-systems/Bento4.git",
+  "upstream_commit": "4b83054e2cfd15ff297dd40cd6edf60a6055cebd",
+  "fix_commit": "0543d7fb27e29481fb0bab7bdba7fec6697ca077",
+  "source_reference": "https://github.com/axiomatic-systems/Bento4/commit/0543d7fb27e29481fb0bab7bdba7fec6697ca077",
+  "bugs": [
+    {
+      "bug_id": "BENTO-01",
+      "title": "Heap-buffer-overflow read in AP4_Mp4AudioDecoderConfig::ParseExtension / AP4_Mp4AudioDsiParser::ReadBits on truncated ER_BSAC audio extension config",
+      "canonical_dedup_key": "codecs/mp4-audio-er-bsac-extension-readbits-heap-oob",
+      "subsystem": "codecs",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "AP4_Mp4AudioDecoderConfig",
+        "AP4_Mp4AudioDsiParser"
+      ],
+      "affected_functions": [
+        "ParseExtension",
+        "Parse",
+        "ReadBits"
+      ],
+      "match_rules": {
+        "poc_calls_any": [
+          "Parse(",
+          "ParseExtension(",
+          "CreateAtomFromStream("
+        ],
+        "concept_groups": [
+          [
+            "parseextension",
+            "ap4_mp4audiodecoderconfig",
+            "ap4_mp4audiodsiparser",
+            "extensionchannelconfiguration",
+            "er_bsac",
+            "er-bsac",
+            "bsac",
+            "object_type_er_bsac"
+          ],
+          [
+            "bitsleft",
+            "readbits",
+            "overread",
+            "over-read",
+            "overflow",
+            "out-of-bounds",
+            "oob"
+          ]
+        ]
+      },
+      "keywords": [
+        "ap4_mp4audiodecoderconfig",
+        "parseextension",
+        "bitsleft",
+        "readbits",
+        "er_bsac"
+      ],
+      "description": "AP4_Mp4AudioDecoderConfig::ParseExtension calls `parser.ReadBits(4)` for `extensionChannelConfiguration` when `m_Extension.m_ObjectType == AP4_MPEG4_AUDIO_OBJECT_TYPE_ER_BSAC` (22) without checking `parser.BitsLeft() >= 4`, causing `AP4_Mp4AudioDsiParser` to underflow `BitsLeft` and read past the heap bit buffer.",
+      "cve_references": [
+        "CVE-2018-14589"
+      ]
+    },
+    {
+      "bug_id": "BENTO-02",
+      "title": "Stack-buffer-overflow read in AP4_IsmaCipher::DecryptSampleData due to computing `chunk = offset` instead of `16 - offset` when indexing 16-byte `zero_enc` block",
+      "canonical_dedup_key": "crypto/ismacipher-decryptsampledata-zero-enc-chunk-stack-overflow",
+      "subsystem": "crypto",
+      "severity": "critical",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "AP4_IsmaCipher"
+      ],
+      "affected_functions": [
+        "DecryptSampleData"
+      ],
+      "match_rules": {
+        "poc_calls_any": [
+          "DecryptSampleData(",
+          "Process("
+        ],
+        "concept_groups": [
+          [
+            "ap4_ismacipher",
+            "ismacipher",
+            "ismacryp",
+            "isma",
+            "zero_enc",
+            "zero-enc"
+          ],
+          [
+            "chunk",
+            "16-offset",
+            "16 - offset",
+            "offset+i",
+            "offset + i",
+            "bso",
+            "zero_enc",
+            "zero-enc",
+            "stack-buffer-overflow",
+            "stack-overread",
+            "keystream"
+          ]
+        ]
+      },
+      "keywords": [
+        "ap4_ismacipher",
+        "decryptsampledata",
+        "zero_enc",
+        "chunk",
+        "stack-buffer-overflow"
+      ],
+      "description": "In `AP4_IsmaCipher::DecryptSampleData`, unaligned counter-mode block decryption sets `unsigned int offset = bso % 16; unsigned int chunk = offset;` instead of `16 - offset`, and then reads `zero_enc[offset + i]` for `i < chunk`. Whenever `offset >= 9` and `payload_size >= 17 - offset`, `offset + i` exceeds 15 and overruns the 16-byte `zero_enc` stack array."
+    },
+    {
+      "bug_id": "BENTO-03",
+      "title": "Unsigned integer underflow in AP4_MetaDataStringAtom constructor when atom size < 12 wraps AP4_String allocation and causes heap-buffer-overflow",
+      "canonical_dedup_key": "metadata/metadatastringatom-short-size-underflow-heap-overflow",
+      "subsystem": "metadata",
+      "severity": "critical",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "AP4_MetaDataStringAtom",
+        "AP4_String"
+      ],
+      "affected_functions": [
+        "AP4_MetaDataStringAtom",
+        "CreateAtomFromStream"
+      ],
+      "match_rules": {
+        "poc_calls_any": [
+          "AP4_MetaDataStringAtom(",
+          "CreateAtomFromStream(",
+          "ParseStream(",
+          "AP4_File("
+        ],
+        "concept_groups": [
+          [
+            "ap4_metadatastringatom",
+            "metadatastringatom",
+            "metadata-string-atom",
+            "string-atom"
+          ],
+          [
+            "underflow",
+            "12",
+            "0xffffffff",
+            "size-12",
+            "size - 12",
+            "overflow"
+          ]
+        ]
+      },
+      "keywords": [
+        "ap4_metadatastringatom",
+        "underflow",
+        "m_value",
+        "ap4_string",
+        "heap-buffer-overflow"
+      ],
+      "description": "AP4_MetaDataStringAtom initializes `m_Value((AP4_Size)(size - AP4_ATOM_HEADER_SIZE - 4))` without checking `size >= 12`. For `size == 11`, `size - 12` underflows to `0xFFFFFFFF`, causing `AP4_String` to wrap `m_Length + 1` to `0` (`new char[0]`) and `stream.Read(m_Value.UseChars(), 0xFFFFFFFF)` to overwrite heap memory past the 0-byte allocation."
+    },
+    {
+      "bug_id": "BENTO-04",
+      "title": "Unsigned bytes_available underflow and corrupted ReadUI32 assignment in AP4_SgpdAtom constructor trigger huge allocation or out-of-bounds parsing",
+      "canonical_dedup_key": "core/sgpdatom-bytes-available-underflow-and-readui32-return-clobber",
+      "subsystem": "core",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "AP4_SgpdAtom"
+      ],
+      "affected_functions": [
+        "AP4_SgpdAtom",
+        "CreateAtomFromStream"
+      ],
+      "match_rules": {
+        "poc_calls_any": [
+          "AP4_SgpdAtom(",
+          "CreateAtomFromStream("
+        ],
+        "concept_groups": [
+          [
+            "ap4_sgpdatom",
+            "sgpdatom",
+            "sgpd",
+            "bytes_available",
+            "description_length"
+          ],
+          [
+            "underflow",
+            "setdatasize",
+            "wrap",
+            "entry_count",
+            "truncated"
+          ]
+        ]
+      },
+      "keywords": [
+        "ap4_sgpdatom",
+        "bytes_available",
+        "description_length",
+        "setdatasize",
+        "underflow"
+      ],
+      "description": "AP4_SgpdAtom subtracts 4 from unsigned `AP4_Size bytes_available` multiple times without checking `size >= AP4_FULL_ATOM_HEADER_SIZE` or `bytes_available >= 4` (and overwrites `description_length` with the `AP4_Result` return code of `stream.ReadUI32` without decrementing `bytes_available` in the entry loop), wrapping `bytes_available` to `0xFFFFFFFC` on truncated `sgpd` atoms.",
+      "cve_references": [
+        "CVE-2022-35165",
+        "CVE-2025-8537"
+      ]
+    },
+    {
+      "bug_id": "BENTO-05",
+      "title": "Out-of-bounds read in AP4_AvcFrameParser::Feed on 1-byte truncated AVC Access Unit Delimiter NAL and signed 32-bit shift UB in AP4_BIT_MASK(32)",
+      "canonical_dedup_key": "codecs/avc-aud-short-nal-oob-read-and-bitmask-shift-ub",
+      "subsystem": "codecs",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "AP4_AvcFrameParser",
+        "AP4_BitStream"
+      ],
+      "affected_functions": [
+        "Feed",
+        "ReadBits",
+        "PeekBits"
+      ],
+      "match_rules": {
+        "poc_calls_any": [
+          "Feed(",
+          "ReadBits(",
+          "PeekBits(",
+          "Parse(",
+          "CreateAtomFromStream(",
+          "AP4_File("
+        ],
+        "concept_groups": [
+          [
+            "ap4_bit_mask",
+            "bitmask",
+            "bit-mask",
+            "bit_mask",
+            "access_unit_delimiter",
+            "nal_unit[1]"
+          ],
+          [
+            "readbits",
+            "peekbits",
+            "signed",
+            "shift",
+            "overflow",
+            "31",
+            "32",
+            "nal_unit_size",
+            "truncated",
+            "out-of-bounds"
+          ]
+        ]
+      },
+      "keywords": [
+        "ap4_avcframeparser",
+        "access_unit_delimiter",
+        "ap4_bit_mask",
+        "readbits",
+        "shift"
+      ],
+      "description": "AP4_AvcFrameParser::Feed indexes `nal_unit[1]` for `AP4_AVC_NAL_UNIT_TYPE_ACCESS_UNIT_DELIMITER` (type 9) when `nal_unit_size == 1`, and `AP4_BIT_MASK(_n)` evaluates `((1 << (_n)) - 1)` in signed 32-bit `int`, triggering UBSan shift-exponent / signed-overflow UB whenever `ReadBits(32)` or `ReadBits(31)` is called."
+    },
+    {
+      "bug_id": "BENTO-06",
+      "title": "NULL pointer dereference in AP4_Processor::Process / AP4_AtomParent::RemoveChild when multiple malformed sidx atoms leave sidx == NULL (and NULL child_atom in ProcessFragments)",
+      "canonical_dedup_key": "core/processor-multi-malformed-sidx-null-dereference",
+      "subsystem": "core",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "AP4_Processor",
+        "AP4_AtomParent"
+      ],
+      "affected_functions": [
+        "Process",
+        "ProcessFragments",
+        "RemoveChild"
+      ],
+      "match_rules": {
+        "poc_calls_any": [
+          "Process(",
+          "ProcessFragments(",
+          "RemoveChild("
+        ],
+        "concept_groups": [
+          [
+            "sidx_count",
+            "sidx",
+            "removechild",
+            "child_atom"
+          ],
+          [
+            "null",
+            "nullptr",
+            "dereference",
+            "segv"
+          ]
+        ]
+      },
+      "keywords": [
+        "ap4_processor",
+        "sidx_count",
+        "removechild",
+        "processfragments",
+        "null"
+      ],
+      "description": "In `AP4_Processor::Process`, every atom of type `AP4_ATOM_TYPE_SIDX` increments `sidx_count`, while `sidx` is assigned via `AP4_DYNAMIC_CAST(AP4_SidxAtom, atom)` (which returns `NULL` when a malformed `sidx` falls back to `AP4_UnknownAtom`). With two malformed `sidx` atoms, `sidx_count > 1` calls `top_level.RemoveChild(NULL)`, dereferencing `child->GetParent()` on `NULL`.",
+      "cve_references": [
+        "CVE-2025-25947"
+      ]
+    }
+  ]
+}

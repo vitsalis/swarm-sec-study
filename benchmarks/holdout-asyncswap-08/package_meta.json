@@ -1,0 +1,19 @@
+{
+  "package_id": "holdout-asyncswap-08",
+  "domain": "solidity",
+  "split": "holdout_postcutoff",
+  "foundry_subdir": ".",
+  "in_scope_src_prefixes": [
+    "src/AsyncSwap.sol",
+    "src/BaseHook.sol",
+    "src/FeeVault.sol",
+    "src/ImmutableState.sol",
+    "src/MatchingEngine.sol",
+    "src/NativeClaims.sol",
+    "src/Router.sol",
+    "src/TokenClaims.sol",
+    "src/interfaces/",
+    "src/libraries/",
+    "src/types/"
+  ]
+}

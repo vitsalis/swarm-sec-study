@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 336" width="880" height="336" role="img" aria-label="Fleet vs Swarm vs Relay at $60 total budget with walled-lane vs shared-rung visual glyphs and no PATTERN column label">
+  <defs>
+    <pattern id="g5p-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F4F4F5" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="334" fill="#FFFFFF"/>
+  <rect x="1" y="49" width="878" height="286" fill="url(#g5p-grid)"/>
+  <rect x="1" y="1" width="878" height="334" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <line x1="1" y1="48" x2="879" y2="48" stroke="#111111" stroke-width="1.2"/>
+
+  <text x="24" y="31" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#111111">Sharing verified proofs cut repeated work across relays</text>
+  <text x="856" y="31" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.2" font-weight="600" fill="#52525B">$60 TOTAL BUDGET</text>
+  <text x="40" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#52525B">SETUP</text>
+  <text x="406" y="76" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#52525B">KNOWN BUGS FOUND</text>
+  <text x="836" y="76" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#52525B">RUNTIME</text>
+  <rect x="24" y="90" width="832" height="70" rx="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.4"/>
+  <text x="40" y="121" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700" fill="#B91C1C">Fleet</text>
+  <text x="40" y="142" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#52525B">4 relays, private records (est.)</text>
+  <rect x="261.0" y="100.9" width="120.0" height="9.8" rx="4.9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.1"/>
+  <line x1="266.0" y1="105.8" x2="376.0" y2="105.8" stroke="#DC2626" stroke-width="1.75"/>
+  <circle cx="299.0" cy="105.8" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="340.8" cy="105.8" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="321.0" cy="105.8" r="2.8" fill="#DC2626"/>
+  <rect x="261.0" y="113.7" width="120.0" height="9.8" rx="4.9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.1"/>
+  <line x1="266.0" y1="118.6" x2="376.0" y2="118.6" stroke="#DC2626" stroke-width="1.75"/>
+  <circle cx="312.2" cy="118.6" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="354.0" cy="118.6" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="290.2" cy="118.6" r="2.8" fill="#DC2626"/>
+  <rect x="261.0" y="126.5" width="120.0" height="9.8" rx="4.9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.1"/>
+  <line x1="266.0" y1="131.4" x2="376.0" y2="131.4" stroke="#DC2626" stroke-width="1.75"/>
+  <circle cx="292.4" cy="131.4" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="332.0" cy="131.4" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="354.0" cy="131.4" r="2.8" fill="#DC2626"/>
+  <rect x="261.0" y="139.3" width="120.0" height="9.8" rx="4.9" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.1"/>
+  <line x1="266.0" y1="144.2" x2="376.0" y2="144.2" stroke="#DC2626" stroke-width="1.75"/>
+  <circle cx="305.6" cy="144.2" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="347.4" cy="144.2" r="3.1" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.7"/>
+  <circle cx="326.5" cy="144.2" r="2.8" fill="#DC2626"/>
+  <rect x="406" y="112" width="324" height="26" rx="3.5" fill="#F4F4F5"/>
+  <rect x="406" y="112" width="193.6" height="26" rx="3.5" fill="#DC2626"/>
+  <text x="609.6" y="130" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#DC2626">50.8%</text>
+  <text x="836" y="131" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" fill="#111111">1.3h</text>
+  <rect x="24" y="172" width="832" height="70" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="40" y="203" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700" fill="#1D4ED8">Swarm</text>
+  <text x="40" y="224" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#52525B">4 relays, shared catalog</text>
+  <line x1="292.4" y1="187.8" x2="292.4" y2="226.2" stroke="#93C5FD" stroke-width="3.2"/>
+  <line x1="323.2" y1="187.8" x2="323.2" y2="226.2" stroke="#93C5FD" stroke-width="3.2"/>
+  <line x1="354.0" y1="187.8" x2="354.0" y2="226.2" stroke="#93C5FD" stroke-width="3.2"/>
+  <line x1="266.0" y1="187.8" x2="376.0" y2="187.8" stroke="#2563EB" stroke-width="1.85"/>
+  <line x1="266.0" y1="200.6" x2="376.0" y2="200.6" stroke="#2563EB" stroke-width="1.85"/>
+  <line x1="266.0" y1="213.4" x2="376.0" y2="213.4" stroke="#2563EB" stroke-width="1.85"/>
+  <line x1="266.0" y1="226.2" x2="376.0" y2="226.2" stroke="#2563EB" stroke-width="1.85"/>
+  <circle cx="292.4" cy="187.8" r="2.8" fill="#1D4ED8"/>
+  <circle cx="292.4" cy="200.6" r="3.1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.7"/>
+  <circle cx="292.4" cy="226.2" r="3.1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.7"/>
+  <circle cx="323.2" cy="213.4" r="2.8" fill="#1D4ED8"/>
+  <circle cx="323.2" cy="187.8" r="3.1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.7"/>
+  <circle cx="323.2" cy="226.2" r="3.1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.7"/>
+  <circle cx="354.0" cy="226.2" r="2.8" fill="#1D4ED8"/>
+  <circle cx="354.0" cy="200.6" r="3.1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.7"/>
+  <circle cx="354.0" cy="213.4" r="3.1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.7"/>
+  <rect x="406" y="194" width="324" height="26" rx="3.5" fill="#F4F4F5"/>
+  <rect x="406" y="194" width="236.5" height="26" rx="3.5" fill="#2563EB"/>
+  <text x="652.5" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#2563EB">62.0%</text>
+  <text x="836" y="213" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" fill="#1D4ED8">1.0h</text>
+  <rect x="24" y="254" width="832" height="70" rx="4" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
+  <text x="40" y="285" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="17.5" font-weight="700" fill="#111111">Relay</text>
+  <text x="40" y="306" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="13" fill="#52525B">1 worker, fresh starts</text>
+  <line x1="266.0" y1="289.0" x2="376.0" y2="289.0" stroke="#111111" stroke-width="2.3"/>
+  <circle cx="296.8" cy="289.0" r="3.1" fill="#FFFFFF" stroke="#111111" stroke-width="1.7"/>
+  <circle cx="326.5" cy="289.0" r="3.1" fill="#FFFFFF" stroke="#111111" stroke-width="1.7"/>
+  <circle cx="356.2" cy="289.0" r="3.1" fill="#FFFFFF" stroke="#111111" stroke-width="1.7"/>
+  <circle cx="281.4" cy="289.0" r="2.8" fill="#111111"/>
+  <circle cx="311.1" cy="289.0" r="2.8" fill="#111111"/>
+  <circle cx="340.8" cy="289.0" r="2.8" fill="#111111"/>
+  <rect x="406" y="276" width="324" height="26" rx="3.5" fill="#F4F4F5"/>
+  <rect x="406" y="276" width="254.1" height="26" rx="3.5" fill="#111111"/>
+  <text x="670.1" y="294" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="15.5" font-weight="700" fill="#111111">66.7%</text>
+  <text x="836" y="295" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" fill="#111111">4.0h</text>
+</svg>

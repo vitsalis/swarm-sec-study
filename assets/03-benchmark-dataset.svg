@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 304" width="880" height="304" role="img" aria-label="Three-step dataset overview: 10 post-cutoff Solidity and C/C++ codebases (77 bugs), isolated pre-fix sandboxes with no internet, and mechanical forge test or ASan/UBSan proof gate">
+  <defs>
+    <pattern id="g3-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F4F4F5" stroke-width="1"/>
+    </pattern>
+    <marker id="g3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#111111"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="302" fill="#FFFFFF"/>
+  <rect x="1" y="49" width="878" height="254" fill="url(#g3-grid)"/>
+  <rect x="1" y="1" width="878" height="302" fill="none" stroke="#111111" stroke-width="1.5"/>
+  <line x1="1" y1="48" x2="879" y2="48" stroke="#111111" stroke-width="1.2"/>
+
+  <text x="24" y="31" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#111111">How swarm-sec-study packages and verifies targets</text>
+  <text x="856" y="31" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.2" font-weight="600" fill="#52525B">SWARM-SEC-STUDY</text>
+  <rect x="24" y="68" width="256" height="214" rx="4" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.3"/>
+  <rect x="40" y="84" width="28" height="20" rx="3" fill="#111111"/>
+  <text x="54" y="98" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">01</text>
+  <text x="78" y="98" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#111111">Post-cutoff targets</text>
+  <text x="40" y="122" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#52525B">10 codebases · 77 known bugs</text>
+
+  <rect x="40" y="140" width="224" height="56" rx="3" fill="#F4F4F5"/>
+  <text x="52" y="161" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#111111">6 Solidity audits (55 bugs)</text>
+  <text x="52" y="180" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" fill="#52525B">Gemstone, AsyncSwap, Morpho,</text>
+  <text x="52" y="193" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" fill="#52525B">v4lend, Plether, ViFi</text>
+
+  <rect x="40" y="208" width="224" height="56" rx="3" fill="#F4F4F5"/>
+  <text x="52" y="229" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11" font-weight="700" fill="#111111">4 C/C++ libraries (22 bugs)</text>
+  <text x="52" y="248" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" fill="#52525B">QuickJS-NG, libwebp,</text>
+  <text x="52" y="261" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.2" fill="#52525B">Bento4, DataSketches</text>
+
+  <line x1="280" y1="175" x2="310" y2="175" stroke="#111111" stroke-width="1.6" marker-end="url(#g3-arr)"/>
+
+  <rect x="312" y="68" width="256" height="214" rx="4" fill="#FFFFFF" stroke="#D4D4D8" stroke-width="1.3"/>
+  <rect x="328" y="84" width="28" height="20" rx="3" fill="#111111"/>
+  <text x="342" y="98" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">02</text>
+  <text x="366" y="98" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#111111">Isolated packages</text>
+  <text x="328" y="122" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#52525B">Pinned to a pre-fix commit</text>
+
+  <rect x="328" y="140" width="224" height="44" rx="3" fill="#F4F4F5"/>
+  <text x="340" y="166" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#111111">Audit reports &amp; remotes stripped</text>
+
+  <rect x="328" y="198" width="224" height="44" rx="3" fill="#F4F4F5"/>
+  <text x="340" y="224" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#111111">Bubblewrap sandbox, no internet</text>
+
+  <line x1="568" y1="175" x2="598" y2="175" stroke="#111111" stroke-width="1.6" marker-end="url(#g3-arr)"/>
+
+  <rect x="600" y="68" width="256" height="214" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <rect x="616" y="84" width="28" height="20" rx="3" fill="#2563EB"/>
+  <text x="630" y="98" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">03</text>
+  <text x="654" y="98" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#1D4ED8">Runnable proof gate</text>
+  <text x="616" y="122" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#1E3A8A">No LLM-only self-grading</text>
+
+  <rect x="616" y="140" width="224" height="56" rx="3" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="628" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.2" font-weight="700" fill="#111111">Solidity: forge test</text>
+  <text x="628" y="182" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" fill="#52525B">Reproducible exploit test</text>
+
+  <rect x="616" y="208" width="224" height="56" rx="3" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <text x="628" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, DejaVu Sans Mono, monospace" font-size="11.2" font-weight="700" fill="#111111">C/C++: ASan + UBSan</text>
+  <text x="628" y="250" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="11.5" fill="#52525B">Deterministic crash harness</text>
+</svg>

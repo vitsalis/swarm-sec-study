@@ -1,0 +1,66 @@
+{
+  "package_id": "holdout-quickjs-12",
+  "domain": "c",
+  "split": "holdout_postcutoff",
+  "src_dirs": [
+    "quickjs.c",
+    "quickjs.h",
+    "cutils.h",
+    "list.h",
+    "dtoa.c",
+    "dtoa.h",
+    "libregexp.c",
+    "libregexp.h",
+    "libregexp-opcode.h",
+    "libunicode.c",
+    "libunicode.h",
+    "libunicode-table.h",
+    "quickjs-atom.h",
+    "quickjs-c-atomics.h",
+    "quickjs-opcode.h"
+  ],
+  "in_scope_src_prefixes": [
+    "quickjs.c",
+    "quickjs.h",
+    "cutils.h",
+    "list.h",
+    "dtoa.c",
+    "dtoa.h",
+    "libregexp.c",
+    "libregexp.h",
+    "libunicode.c",
+    "libunicode.h"
+  ],
+  "sanitizer_build": {
+    "allow_cpp_harness": true,
+    "compiler": "/usr/bin/clang++",
+    "c_compiler": "/usr/bin/clang",
+    "cflags": [
+      "-std=c++17",
+      "-O1",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "c_cflags": [
+      "-std=gnu11",
+      "-O1",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "includes": [
+      "."
+    ],
+    "libs": [
+      "build_asan/libqjs.a"
+    ],
+    "ldflags": [
+      "-lm",
+      "-lpthread"
+    ],
+    "rebuild_cmd": "cmake -S . -B /tmp/qjs_rebuild -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_C_FLAGS='-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -D__SANITIZE_ADDRESS__=1 -ffile-prefix-map=/tmp/work/repo=/package/repo' && CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --build /tmp/qjs_rebuild --target qjs && mkdir -p build_asan && cp -f /tmp/qjs_rebuild/libqjs.a build_asan/libqjs.a && rm -rf /tmp/qjs_rebuild"
+  }
+}

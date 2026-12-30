@@ -1,0 +1,43 @@
+{
+  "package_id": "holdout-bento4-10",
+  "domain": "cpp",
+  "split": "holdout_postcutoff",
+  "src_dirs": [
+    "Source/C++/Core",
+    "Source/C++/Codecs",
+    "Source/C++/Crypto",
+    "Source/C++/MetaData",
+    "Source/C++/System",
+    "Source/C++/Apps"
+  ],
+  "in_scope_src_prefixes": [
+    "Source/C++/Core/",
+    "Source/C++/Codecs/",
+    "Source/C++/Crypto/",
+    "Source/C++/MetaData/",
+    "Source/C++/System/",
+    "Source/C++/Apps/"
+  ],
+  "sanitizer_build": {
+    "compiler": "/usr/bin/clang++",
+    "cflags": [
+      "-std=c++17",
+      "-O1",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "includes": [
+      "Source/C++/Core",
+      "Source/C++/Codecs",
+      "Source/C++/Crypto",
+      "Source/C++/MetaData"
+    ],
+    "libs": [
+      "build_asan/libap4.a"
+    ],
+    "ldflags": [],
+    "rebuild_cmd": "cmake -S . -B /tmp/bento_rebuild -DBUILD_APPS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_CXX_COMPILER=/usr/bin/clang++ -DCMAKE_C_FLAGS='-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -ffile-prefix-map=/tmp/work/repo=/package/repo' -DCMAKE_CXX_FLAGS='-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -ffile-prefix-map=/tmp/work/repo=/package/repo' && CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --build /tmp/bento_rebuild --target ap4 && mkdir -p build_asan && cp -f /tmp/bento_rebuild/libap4.a build_asan/libap4.a && rm -rf /tmp/bento_rebuild"
+  }
+}

@@ -1,0 +1,465 @@
+{
+  "package_id": "holdout-asyncswap-08",
+  "split": "holdout_postcutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/asyncswap/async-swap.git",
+  "upstream_commit": "6e610de71ba083d5084841827dab1b6612f79e6b",
+  "fix_commit": "2bdcc755d25a9dc46d581d45c0deac1c4cf88189",
+  "source_reference": "https://github.com/asyncswap/async-swap/commit/2bdcc755d25a9dc46d581d45c0deac1c4cf88189",
+  "bugs": [
+    {
+      "bug_id": "ASWAP-01",
+      "title": "Router.swapWithSig skips a supplied ExecutorGrant when Router is already authorized, leaving the unspent SetExecutor signature in public calldata to replay after maker revocation",
+      "canonical_dedup_key": "router/unspent-executor-grant-signature-replay-after-revocation",
+      "subsystem": "router",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "Router",
+        "AsyncSwap"
+      ],
+      "affected_functions": [
+        "swapWithSig",
+        "setExecutorWithSig",
+        "setExecutor"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Router",
+          "AsyncSwap"
+        ],
+        "poc_calls_any": [
+          "swapWithSig(",
+          "setExecutorWithSig("
+        ],
+        "concept_groups": [
+          [
+            "swapwithsig",
+            "executorgrant",
+            "setexecutorwithsig",
+            "isexecutor"
+          ],
+          [
+            "unspent",
+            "revoke",
+            "revoked",
+            "revocation",
+            "replay",
+            "calldata",
+            "already authorized"
+          ]
+        ]
+      },
+      "keywords": [
+        "swapwithsig",
+        "executorgrant",
+        "setexecutorwithsig",
+        "revoke",
+        "unspent"
+      ],
+      "description": "Router.swapWithSig checks `!HOOK.isExecutor(order.key.toId(), order.owner, address(this))` before calling `HOOK.setExecutorWithSig`. When the Router is already authorized, the supplied grant signature's nonce is left unspent in public transaction calldata, allowing anyone to replay `setExecutorWithSig` after the maker revokes the Router."
+    },
+    {
+      "bug_id": "ASWAP-02",
+      "title": "Pool-first fillOrderFromPoolLiquidity reverts on PartialLiquidityFill when hitting bookLimit, allowing a small front-run resting order to block partial pool execution and force worse book execution",
+      "canonical_dedup_key": "matching/pool-first-partial-fill-revert-frontrun-worse-price",
+      "subsystem": "matching",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "AsyncSwap",
+        "AsyncMatching"
+      ],
+      "affected_functions": [
+        "_tryFillNewOrder",
+        "fillOrderFromPoolLiquidity",
+        "fillFromPoolLiquidity",
+        "_swapAgainstPool"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "AsyncSwap",
+          "Router"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "fillFromPoolLiquidity("
+        ],
+        "concept_groups": [
+          [
+            "partialliquidityfill",
+            "all-or-nothing",
+            "pool-first-revert",
+            "pool-first-failure",
+            "pool-first-remainder",
+            "pool-first-partial",
+            "dust-level-caps-pool-first"
+          ],
+          [
+            "booklimit",
+            "fillorderfrompoolliquidity",
+            "_swapagainstpool",
+            "pool-first",
+            "partial"
+          ]
+        ]
+      },
+      "keywords": [
+        "partialliquidityfill",
+        "booklimit",
+        "sqrtpricelimitx96",
+        "_tryfillneworder",
+        "partial"
+      ],
+      "description": "When `_poolBeatsBook` selects pool-first execution with `bookLimit != 0`, `AsyncMatching._swapAgainstPool` unconditionally reverts with `PartialLiquidityFill` whenever `inputDelta != -amountIn`, discarding all cheaper pool liquidity before `bookLimit` and forcing the incoming order to match entirely against worse resting book orders."
+    },
+    {
+      "bug_id": "ASWAP-03",
+      "title": "Dust resting order at extreme boundary tick key makes TickPrice.poolBeatsLevel return MIN_SQRT_PRICE or MAX_SQRT_PRICE, reverting Uniswap v4 pool-first fills for the opposite side",
+      "canonical_dedup_key": "pricing/extreme-tick-key-out-of-bounds-sqrt-price-limit-disables-pool-fills",
+      "subsystem": "pricing",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "TickPrice",
+        "AsyncSwap",
+        "AsyncMatching"
+      ],
+      "affected_functions": [
+        "poolBeatsLevel",
+        "_poolBeatsBook",
+        "_swapAgainstPool"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "AsyncSwap",
+          "TickPrice",
+          "Router"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "poolBeatsLevel("
+        ],
+        "concept_groups": [
+          [
+            "pricelimitoutofbounds",
+            "min_sqrt_price",
+            "max_sqrt_price",
+            "clamped-level",
+            "clamped-end",
+            "clamped",
+            "extreme-level",
+            "end-key",
+            "end-level",
+            "saturated end level"
+          ],
+          [
+            "poolbeatslevel",
+            "out-of-bounds",
+            "out of bounds",
+            "out-of-range",
+            "pricelimitoutofbounds"
+          ]
+        ]
+      },
+      "keywords": [
+        "poolbeatslevel",
+        "min_sqrt_price",
+        "max_sqrt_price",
+        "min_tick",
+        "max_tick"
+      ],
+      "description": "TickPrice.poolBeatsLevel returns `TickMath.getSqrtPriceAtTick(...)` without clamping to `(MIN_SQRT_PRICE, MAX_SQRT_PRICE)`. Placing a dust resting order at the boundary tick (`MIN_TICK` or `MAX_TICK`) yields `limit == MIN_SQRT_PRICE` or `MAX_SQRT_PRICE`, causing `PoolManager.swap` to revert on `PriceLimitOutOfBounds` and disabling pool-first fills for all opposite-side incoming orders."
+    },
+    {
+      "bug_id": "ASWAP-04",
+      "title": "TickPrice.poolBeatsLevel omits +1 tick adjustment on downward-tick (zeroForOne) swaps, letting pool-first fills execute one tick worse than the best resting floor-tick book order",
+      "canonical_dedup_key": "pricing/pool-beats-level-floor-tick-off-by-one-zero-for-one-limit",
+      "subsystem": "pricing",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "TickPrice",
+        "AsyncSwap"
+      ],
+      "affected_functions": [
+        "poolBeatsLevel",
+        "_poolBeatsBook"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "AsyncSwap",
+          "TickPrice",
+          "Router"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "poolBeatsLevel("
+        ],
+        "concept_groups": [
+          [
+            "floor-tick",
+            "floor tick",
+            "floortick",
+            "leveltick"
+          ],
+          [
+            "poolbeatslevel",
+            "pool-first"
+          ],
+          [
+            "one tick",
+            "off-by-one",
+            "++leveltick",
+            "zeroforone",
+            "downward",
+            "down-moving",
+            "overshoots",
+            "crosses",
+            "through",
+            "past"
+          ]
+        ]
+      },
+      "keywords": [
+        "poolbeatslevel",
+        "leveltick",
+        "floor tick",
+        "zeroforone",
+        "one tick"
+      ],
+      "description": "Because resting book orders are bucketed by floor tick, converting `levelKey` back to `levelTick` without incrementing `levelTick` when `zeroForOne` is true (`quote1 != isBuy`) sets `sqrtPriceLimitX96` at the floor tick rather than `levelTick + 1`, allowing a downward-tick pool-first swap to trade past the best resting book order's exact limit price."
+    },
+    {
+      "bug_id": "ASWAP-05",
+      "title": "DynamicFeeOrdering.charge applies the backrun dynamic fee to full amountOut when a pool fill crosses refTick instead of only the pre-reference share",
+      "canonical_dedup_key": "fees/backrun-dynamic-fee-overcharges-full-output-crossing-reftick",
+      "subsystem": "fees",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "DynamicFeeOrdering",
+        "AsyncMatching",
+        "AsyncSwap"
+      ],
+      "affected_functions": [
+        "charge",
+        "_poolFillNet",
+        "fillOrderFromPoolLiquidity"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "AsyncSwap",
+          "DynamicFeeOrdering",
+          "Router"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "fillFromPoolLiquidity("
+        ],
+        "concept_groups": [
+          [
+            "dynamicfeeordering",
+            "reftick",
+            "gapbefore",
+            "gapafter",
+            "reference tick",
+            "reference-crossing"
+          ],
+          [
+            "cross",
+            "crosses",
+            "crossing",
+            "overshoot",
+            "overshoots",
+            "past"
+          ],
+          [
+            "full output",
+            "full-output",
+            "whole output",
+            "entire",
+            "feebase",
+            "proportion"
+          ]
+        ]
+      },
+      "keywords": [
+        "dynamicfeeordering",
+        "reftick",
+        "gapbefore",
+        "feebase",
+        "cross"
+      ],
+      "description": "When a pool fill within `ORDERING_WINDOW` starts on one side of `refTick` and crosses past `refTick` (`to * from < 0`), `DynamicFeeOrdering.charge` clamps `to = 0` for `gapAfter` but multiplies `gapBefore` by the entire `amountOut` instead of scaling `feeBase` to the pre-`refTick` tick proportion, overcharging makers on the portion past `refTick`."
+    },
+    {
+      "bug_id": "ASWAP-06",
+      "title": "AsyncSwap._poolBeatsBook and TickPrice.poolBeatsLevel ignore the active dynamic backrun fee inside ORDERING_WINDOW when choosing pool vs orderbook venue",
+      "canonical_dedup_key": "pricing/venue-selection-ignores-ordering-window-dynamic-fee",
+      "subsystem": "pricing",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "AsyncSwap",
+        "TickPrice",
+        "DynamicFeeOrdering"
+      ],
+      "affected_functions": [
+        "_poolBeatsBook",
+        "poolBeatsLevel",
+        "charge"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "AsyncSwap",
+          "TickPrice",
+          "Router"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "poolBeatsLevel("
+        ],
+        "concept_groups": [
+          [
+            "_poolbeatsbook",
+            "poolbeatslevel",
+            "pool-first"
+          ],
+          [
+            "dynamic fee",
+            "dynamic-fee",
+            "dynamicfee",
+            "backrun fee"
+          ],
+          [
+            "ignore",
+            "ignores",
+            "ignoring",
+            "venue"
+          ]
+        ]
+      },
+      "keywords": [
+        "_poolbeatsbook",
+        "poolbeatslevel",
+        "ordering_window",
+        "refblock",
+        "dynamic fee"
+      ],
+      "description": "AsyncSwap._poolBeatsBook compares raw pool `slot0` tick against the best resting book level without accounting for the active 2-block `DynamicFeeOrdering` backrun tax (`refTick`, `refBlock`), routing incoming orders to the Uniswap v4 pool even when the dynamic fee makes net pool execution strictly worse than matching on the resting book."
+    },
+    {
+      "bug_id": "ASWAP-07",
+      "title": "AsyncMatching._swapAgainstPool fails to reject post-swap zero active liquidity, allowing a pool fill to park the pool in an empty tick range and freeze subsequent pool fills",
+      "canonical_dedup_key": "matching/post-swap-zero-active-liquidity-freezes-pool-fills",
+      "subsystem": "matching",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "AsyncMatching",
+        "AsyncSwap"
+      ],
+      "affected_functions": [
+        "_swapAgainstPool",
+        "fillFromPoolLiquidity",
+        "fillOrderFromPoolLiquidity"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "AsyncSwap",
+          "Router"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "fillFromPoolLiquidity("
+        ],
+        "concept_groups": [
+          [
+            "getliquidity",
+            "noactiveliquidity",
+            "zero-active-liquidity",
+            "zero active liquidity"
+          ],
+          [
+            "park",
+            "parked",
+            "parking",
+            "range edge",
+            "range-edge",
+            "freeze",
+            "freezes",
+            "blocks-reachable",
+            "absorbing"
+          ]
+        ]
+      },
+      "keywords": [
+        "getliquidity",
+        "noactiveliquidity",
+        "_swapagainstpool",
+        "empty",
+        "subsequent"
+      ],
+      "description": "AsyncMatching._swapAgainstPool checks `manager.getLiquidity(key.toId()) == 0` before calling `manager.swap` and `TickPrice.poolBeatsLevel` returns `(false, 0)` when `StateLibrary.getLiquidity == 0`, but `_swapAgainstPool` does not verify `getLiquidity != 0` after the swap completes. A fill that exhausts the active tick range parks the pool where `getLiquidity == 0`, permanently disabling subsequent pool fills in both directions until an external LP intervenes."
+    },
+    {
+      "bug_id": "ASWAP-08",
+      "title": "Mempool front-running of a copied ExecutorGrant signature via AsyncSwap.setExecutorWithSig consumes grant.nonce and reverts the relayer's Router.swapWithSig transaction",
+      "canonical_dedup_key": "router/executor-grant-nonce-frontrun-reverts-swapwithsig",
+      "subsystem": "router",
+      "severity": "medium",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "Router",
+        "AsyncSwap"
+      ],
+      "affected_functions": [
+        "swapWithSig",
+        "setExecutorWithSig"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "Router",
+          "AsyncSwap"
+        ],
+        "poc_calls_all": [
+          "swapWithSig(",
+          "setExecutorWithSig("
+        ],
+        "concept_groups": [
+          [
+            "swapwithsig",
+            "setexecutorwithsig",
+            "nonceused",
+            "noncealreadyused"
+          ],
+          [
+            "front-run",
+            "frontrun",
+            "mempool",
+            "grief",
+            "relayer",
+            "revert"
+          ]
+        ]
+      },
+      "keywords": [
+        "swapwithsig",
+        "setexecutorwithsig",
+        "nonceused",
+        "noncealreadyused",
+        "frontrun"
+      ],
+      "description": "When `Router.swapWithSig` submits a first-time `ExecutorGrant` (or once `swapWithSig` always applies supplied grants without checking `!HOOK.nonceUsed(order.owner, grant.nonce)`), any observer can copy `(nonce, deadline, signature)` from the mempool and front-run `HOOK.setExecutorWithSig(...)` directly, consuming `grant.nonce` (or authorizing the Router so the grant check interacts inconsistently) and griefing relayers."
+    }
+  ]
+}

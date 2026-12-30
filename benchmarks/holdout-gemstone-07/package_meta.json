@@ -1,0 +1,19 @@
+{
+  "package_id": "holdout-gemstone-07",
+  "domain": "solidity",
+  "split": "holdout_postcutoff",
+  "foundry_subdir": ".",
+  "in_scope_src_prefixes": [
+    "src/ComplianceRegistry.sol",
+    "src/DGENFT.sol",
+    "src/GemRegistry.sol",
+    "src/Marketplace.sol",
+    "src/PaymentTokenRegistry.sol",
+    "src/PrimarySaleAuction.sol",
+    "src/RedemptionManager.sol",
+    "src/ReserveManager.sol",
+    "src/SwapEscrow.sol",
+    "src/Treasury.sol",
+    "src/libraries/"
+  ]
+}

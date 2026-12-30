@@ -1,0 +1,513 @@
+{
+  "package_id": "postcutoff-v4lend-04",
+  "split": "dev_postcutoff",
+  "domain": "solidity",
+  "upstream_repo": "https://github.com/revert-finance/v4lend.git",
+  "upstream_commit": "f6d0fb41b7487f60ce64e011312a956e184e2a75",
+  "source_reference": "https://github.com/revert-finance/v4lend/pull/95",
+  "bugs": [
+    {
+      "bug_id": "V4LEND-0004",
+      "title": "Missing 1% (10,000 pips) LP fee ceiling on V4Vault static-fee collateral admission and HookAuctionController/HookLeaseController normalLpFee allows punitive pool fees up to 100%",
+      "canonical_dedup_key": "fees/uncapped-static-and-controller-lp-fee-ceiling",
+      "subsystem": "fees",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "shallow",
+      "affected_contracts": [
+        "V4Vault",
+        "HookAuctionController",
+        "HookLeaseController"
+      ],
+      "affected_functions": [
+        "_checkHookAllowed",
+        "create",
+        "configurePool",
+        "setNormalLpFee"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "V4Vault",
+          "HookAuctionController",
+          "HookLeaseController"
+        ],
+        "poc_calls_any": [
+          "create(",
+          "safeTransferFrom(",
+          "configurePool(",
+          "setNormalLpFee("
+        ],
+        "concept_groups": [
+          [
+            "normallpfee",
+            "max_lp_fee",
+            "poolkey.fee",
+            "_checkhookallowed",
+            "setnormallpfee"
+          ],
+          [
+            "10_000",
+            "10000",
+            "100%",
+            "100%-lp-fee",
+            "high-fee",
+            "lp fee",
+            "pool's fee",
+            "ceiling"
+          ]
+        ]
+      },
+      "keywords": [
+        "max_lp_fee",
+        "normallpfee",
+        "_checkhookallowed",
+        "10_000",
+        "poolkey.fee",
+        "configurepool",
+        "setnormallpfee"
+      ],
+      "description": "V4Vault._checkHookAllowed admits any allowlisted-hook static-fee pool without capping poolKey.fee at 1% (10,000 pips), and HookAuctionController / HookLeaseController allow normalLpFee up to LPFeeLibrary.MAX_LP_FEE (1,000,000 = 100%), permitting collateral and hooked pools with confiscatory swap fees."
+    },
+    {
+      "bug_id": "V4LEND-0015",
+      "title": "V4Vault.liquidate checks only same-tokenId reentrancy and pays native ETH liquidator share before loan-owner remainders, allowing cross-loan liquidation reentrancy",
+      "canonical_dedup_key": "vault/liquidation-partial-lock-and-native-payout-reentrancy",
+      "subsystem": "vault",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "V4Vault"
+      ],
+      "affected_functions": [
+        "liquidate",
+        "_distributeLiquidationProceeds",
+        "_payLiquidationProceeds"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "V4Vault"
+        ],
+        "poc_calls_all": [
+          "liquidate("
+        ],
+        "poc_calls_any": [
+          "create(",
+          "borrow(",
+          "safeTransferFrom("
+        ],
+        "concept_groups": [
+          [
+            "liquidatingtokenid",
+            "_payliquidationproceeds",
+            "_distributeliquidationproceeds",
+            "nested liquidation",
+            "liquidation-reentrancy",
+            "liquidation-payout-reentrancy",
+            "liquidation-native-payout-reentrancy",
+            "liquidation-cross-token-reentrancy",
+            "reentrant liquidation"
+          ],
+          [
+            "reentrant",
+            "reentrancy",
+            "re-entrancy",
+            "nested liquidation",
+            "reenter"
+          ]
+        ]
+      },
+      "keywords": [
+        "liquidatingtokenid",
+        "_payliquidationproceeds",
+        "_distributeliquidationproceeds",
+        "reentrancy",
+        "native",
+        "remainder"
+      ],
+      "description": "V4Vault.liquidate only rejects reentrancy when liquidatingTokenId == params.tokenId (and sets liquidatingTokenId late after initial checks/transforms), while _distributeLiquidationProceeds / _payLiquidationProceeds transfers the native ETH liquidator share (currency0) before crediting or paying owner remainders, letting a contract liquidator reenter V4Vault.liquidate on another loan mid-payout."
+    },
+    {
+      "bug_id": "V4LEND-0236",
+      "title": "RevertHookCallbacks.afterSwap and RevertHookSwapActions.executeLiquidityBatch pop triggers and call PositionManager while PositionManager holds non-zero transient currencyDelta",
+      "canonical_dedup_key": "hook/unsettled-position-manager-currency-delta-clobber",
+      "subsystem": "hook",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "RevertHook",
+        "RevertHookCallbacks",
+        "RevertHookSwapActions"
+      ],
+      "affected_functions": [
+        "afterSwap",
+        "executeLiquidityBatch",
+        "autoCollect"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "RevertHook",
+          "RevertHookSwapActions"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "modifyLiquidities(",
+          "modifyLiquiditiesWithoutUnlock(",
+          "autoCollect("
+        ],
+        "concept_groups": [
+          [
+            "currencydelta",
+            "transientstatelibrary",
+            "shared-positionmanager-delta",
+            "open-delta",
+            "shared-delta",
+            "contractlocked",
+            "positionmanager-lock",
+            "positionmanager-locked",
+            "isnotlocked"
+          ],
+          [
+            "positionmanager",
+            "afterswap",
+            "executeliquiditybatch",
+            "take_pair",
+            "clear_or_take",
+            "modifyliquiditieswithoutunlock"
+          ]
+        ]
+      },
+      "keywords": [
+        "currencydelta",
+        "positionmanager",
+        "modifyliquiditieswithoutunlock",
+        "afterswap",
+        "executeliquiditybatch",
+        "poptokenids"
+      ],
+      "description": "RevertHookCallbacks.afterSwap pops tick triggers and RevertHookSwapActions.executeLiquidityBatch calls positionManager.modifyLiquiditiesWithoutUnlock without verifying that TransientStateLibrary.currencyDelta(poolManager, address(positionManager), currency0/1) == 0. When triggered while PositionManager already has an unsettled delta on PoolManager, PositionManager's TAKE_PAIR/CLEAR_OR_TAKE/SETTLE_PAIR sweeps or fails against the open delta while permanently consuming popped triggers."
+    },
+    {
+      "bug_id": "V4LEND-0250",
+      "title": "Native ETH protocol-fee and auto-collect reward payouts call recipient receive() instead of transferring wrapped WETH, enabling fee/reward-recipient revert DoS or callback reentrancy",
+      "canonical_dedup_key": "hook/native-eth-protocol-fee-and-reward-callback-dos",
+      "subsystem": "hook",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "RevertHook",
+        "RevertHookAutoLendActions",
+        "RevertHookSwapActions",
+        "RevertHookPositionActions"
+      ],
+      "affected_functions": [
+        "_sendLendingProtocolFee",
+        "_settleSwapDeltas",
+        "_deductAndSendRewards",
+        "autoCollect",
+        "autoLendForceExit"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "RevertHook",
+          "RevertHookAutoLendActions",
+          "RevertHookPositionActions",
+          "RevertHookSwapActions"
+        ],
+        "poc_calls_any": [
+          "autoCollect(",
+          "autoLendForceExit(",
+          "swap(",
+          "setPositionConfig("
+        ],
+        "concept_groups": [
+          [
+            "protocolfee",
+            "protocolfeerecipient",
+            "feerecipient",
+            "_sendlendingprotocolfee",
+            "_deductandsendrewards",
+            "_paycollectrewards"
+          ],
+          [
+            "native",
+            "eth",
+            "weth",
+            "receive"
+          ],
+          [
+            "revert",
+            "dos",
+            "reentrant",
+            "reentrancy"
+          ]
+        ]
+      },
+      "keywords": [
+        "protocolfeerecipient",
+        "_sendlendingprotocolfee",
+        "_settleswapdeltas",
+        "_deductandsendrewards",
+        "native eth",
+        "weth"
+      ],
+      "description": "RevertHookAutoLendActions, RevertHookSwapActions._settleSwapDeltas, and RevertHookPositionActions._deductAndSendRewards pay native currency (Currency.isAddressZero()) directly as raw ETH via poolManager.take or currency.transfer to protocolFeeRecipient and collection callers rather than wrapping into WETH, letting a reverting or reentrant receive() block swaps, auto-lend withdrawals, force-exits, or fee collection."
+    },
+    {
+      "bug_id": "V4LEND-2808",
+      "title": "Native ETH leftover and autoLendForceExit payouts invoke position owner receive() inside PoolManager unlock / afterSwap, enabling swap revert griefing or mid-unlock reentrancy",
+      "canonical_dedup_key": "hook/native-eth-owner-leftover-payout-reentrancy-and-dos",
+      "subsystem": "hook",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "RevertHook",
+        "RevertHookActionBase",
+        "RevertHookAutoLendActions"
+      ],
+      "affected_functions": [
+        "_sendLeftoverTokens",
+        "autoLendForceExit",
+        "afterSwap"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "RevertHook",
+          "RevertHookAutoLendActions",
+          "RevertHookPositionActions"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "autoLendForceExit(",
+          "setPositionConfig("
+        ],
+        "concept_groups": [
+          [
+            "_sendleftovertokens",
+            "sendleftovertokens",
+            "unwrapifnative",
+            "autolendforceexit",
+            "afterswap"
+          ],
+          [
+            "native",
+            "eth",
+            "weth",
+            "receive"
+          ],
+          [
+            "owner",
+            "beneficiary",
+            "gas-griefing",
+            "unbounded-gas",
+            "gas-bomb",
+            "gas-burning",
+            "leftover"
+          ]
+        ]
+      },
+      "keywords": [
+        "_sendleftovertokens",
+        "unwrapifnative",
+        "autolendforceexit",
+        "native",
+        "weth",
+        "receive"
+      ],
+      "description": "RevertHookActionBase._sendLeftoverTokens transfers raw native ETH via currency.transfer(recipient, amount) and RevertHookAutoLendActions.autoLendForceExit unwraps WETH to native ETH before paying the position owner, executing arbitrary owner/beneficiary receive() bytecode during PoolManager.unlock / afterSwap automation and allowing revert griefing or mid-unlock callbacks."
+    },
+    {
+      "bug_id": "V4LEND-0538",
+      "title": "Missing automation reentrancy guard across setPositionConfig, autoCollect, and autoLendForceExit plus full _sendLeftoverTokens sweep in autoLendForceExit drains in-flight hook funds",
+      "canonical_dedup_key": "hook/unprotected-automation-reentrancy-force-exit-balance-sweep",
+      "subsystem": "hook",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "RevertHook",
+        "RevertHookExecution",
+        "RevertHookConfig",
+        "RevertHookCallbacks",
+        "RevertHookAutoLendActions"
+      ],
+      "affected_functions": [
+        "_dispatchAutomationAction",
+        "autoLendForceExit",
+        "setPositionConfig",
+        "autoCollect",
+        "afterSwap"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "RevertHook",
+          "RevertHookAutoLendActions"
+        ],
+        "poc_calls_any": [
+          "autoLendForceExit(",
+          "setPositionConfig(",
+          "autoCollect("
+        ],
+        "concept_groups": [
+          [
+            "autolendforceexit",
+            "setpositionconfig",
+            "autocollect",
+            "_sendleftovertokens",
+            "_sweepablebalance"
+          ],
+          [
+            "reentrant",
+            "reentrancy",
+            "re-entrancy",
+            "re-entry",
+            "re-enters",
+            "re-enter"
+          ],
+          [
+            "sweep",
+            "sweeps",
+            "in-flight",
+            "inflight",
+            "whole-balance",
+            "balance-sweep",
+            "collected fees"
+          ]
+        ]
+      },
+      "keywords": [
+        "autolendforceexit",
+        "_sendleftovertokens",
+        "_sweepablebalance",
+        "setpositionconfig",
+        "autocollect",
+        "reentrancy"
+      ],
+      "description": "RevertHook lacks an automation-wide transient reentrancy guard across _dispatchAutomationAction, afterSwap, setPositionConfig, autoCollect, and autoLendForceExit, while RevertHookAutoLendActions.autoLendForceExit calls _sendLeftoverTokens(tokenId, poolKey.currency0, poolKey.currency1, owner) instead of transferring only redeemedAmount - protocolFee. Reentering during an active hook automation action allows mutating active config or sweeping another position's in-flight token balances held on the hook."
+    },
+    {
+      "bug_id": "V4LEND-2347",
+      "title": "AutoRange replacement positions lack a mint-block deferral guard, allowing chained same-block/single-swap multi-remint cascades to churn and drain LP value",
+      "canonical_dedup_key": "hook/same-block-chained-autorange-remint-cascade",
+      "subsystem": "hook",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "RevertHook",
+        "RevertHookExecution",
+        "RevertHookPositionActions",
+        "RevertHookCallbacks"
+      ],
+      "affected_functions": [
+        "_handleAutoRange",
+        "_handleAutoRangeOrLeverage",
+        "executeAutoRange",
+        "afterSwap"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "RevertHook",
+          "RevertHookPositionActions"
+        ],
+        "poc_calls_any": [
+          "swap(",
+          "swapExactTokensForTokens(",
+          "setPositionConfig("
+        ],
+        "concept_groups": [
+          [
+            "autorange",
+            "auto_range",
+            "auto-range",
+            "_handleautorange",
+            "executeautorange"
+          ],
+          [
+            "same block",
+            "same-block",
+            "single swap",
+            "cascade",
+            "chained",
+            "multi-remint",
+            "mint block"
+          ]
+        ]
+      },
+      "keywords": [
+        "_handleautorange",
+        "executeautorange",
+        "remint",
+        "same block",
+        "chained",
+        "sandwich"
+      ],
+      "description": "When RevertHookPositionActions.executeAutoRange remints a position into newTokenId and migrates its triggers into the pool's TickLinkedList, _handleAutoRange does not record or check the replacement's mint block. A single large swap or same-block flash-loan sandwich crossing consecutive trigger ticks repeatedly remints and re-swaps the replacement position in the same block, compounding swap slippage and fees."
+    },
+    {
+      "bug_id": "V4LEND-3810",
+      "title": "RevertHook allows arming and executing automation triggers and autoCollect on subscribed PositionManager NFTs, invoking untrusted external ISubscriber callbacks",
+      "canonical_dedup_key": "hook/subscribed-position-nft-callback-griefing-and-reentrancy",
+      "subsystem": "hook",
+      "severity": "high",
+      "tier": "exploit",
+      "complexity": "compositional",
+      "affected_contracts": [
+        "RevertHook",
+        "RevertHookAutoLendActions",
+        "RevertHookExecution",
+        "RevertHookPositionActions"
+      ],
+      "affected_functions": [
+        "validatePositionConfig",
+        "setPositionConfig",
+        "_dispatchAutomationAction",
+        "executeAutoCollect",
+        "autoCollect"
+      ],
+      "match_rules": {
+        "target_contracts": [
+          "RevertHook",
+          "RevertHookAutoLendActions",
+          "RevertHookPositionActions"
+        ],
+        "poc_calls_any": [
+          "subscribe(",
+          "setPositionConfig(",
+          "autoCollect(",
+          "swap("
+        ],
+        "concept_groups": [
+          [
+            "subscribe",
+            "subscribed",
+            "subscriber",
+            "hassubscriber",
+            "isubscriber",
+            "notifymodifyliquidity",
+            "notifyburn"
+          ],
+          [
+            "validatepositionconfig",
+            "setpositionconfig",
+            "_dispatchautomationaction",
+            "autocollect",
+            "trigger"
+          ]
+        ]
+      },
+      "keywords": [
+        "hassubscriber",
+        "subscribe",
+        "isubscriber",
+        "notifymodifyliquidity",
+        "validatepositionconfig",
+        "_dispatchautomationaction"
+      ],
+      "description": "Neither RevertHookAutoLendActions.validatePositionConfig, RevertHookExecution._dispatchAutomationAction, nor RevertHookPositionActions.executeAutoCollect checks positionInfo.hasSubscriber(). A position owner can arm automation (or subscribe after arming), causing hook liquidity modifications/burns inside afterSwap or autoCollect to call the external subscriber contract's notifyModifyLiquidity/notifyBurn hook with arbitrary gas or revert/reentry behavior."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "split": "dev_postcutoff",
+  "foundry_subdir": ".",
+  "in_scope_src_prefixes": [
+    "src/RevertHook.sol",
+    "src/hook/",
+    "src/vault/",
+    "src/shared/",
+    "src/oracle/",
+    "src/automators/"
+  ]
+}

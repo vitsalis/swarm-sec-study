@@ -1,0 +1,50 @@
+{
+  "package_id": "holdout-libwebp-11",
+  "domain": "c",
+  "split": "holdout_postcutoff",
+  "src_dirs": [
+    "src",
+    "sharpyuv"
+  ],
+  "in_scope_src_prefixes": [
+    "src/",
+    "sharpyuv/"
+  ],
+  "sanitizer_build": {
+    "allow_cpp_harness": true,
+    "compiler": "/usr/bin/clang++",
+    "c_compiler": "/usr/bin/clang",
+    "cflags": [
+      "-std=c++17",
+      "-O1",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "c_cflags": [
+      "-std=gnu11",
+      "-O1",
+      "-g",
+      "-fno-omit-frame-pointer",
+      "-fsanitize=address,undefined",
+      "-fno-sanitize-recover=all"
+    ],
+    "includes": [
+      "src",
+      ".",
+      "build_asan/src"
+    ],
+    "libs": [
+      "build_asan/libwebpmux.a",
+      "build_asan/libwebpdemux.a",
+      "build_asan/libwebp.a",
+      "build_asan/libsharpyuv.a"
+    ],
+    "ldflags": [
+      "-lm",
+      "-lpthread"
+    ],
+    "rebuild_cmd": "cmake -S . -B /tmp/webp_rebuild -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_C_FLAGS='-O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -ffile-prefix-map=/tmp/work/repo=/package/repo' -DWEBP_BUILD_ANIM_UTILS=OFF -DWEBP_BUILD_CWEBP=OFF -DWEBP_BUILD_DWEBP=OFF -DWEBP_BUILD_GIF2WEBP=OFF -DWEBP_BUILD_IMG2WEBP=OFF -DWEBP_BUILD_VWEBP=OFF -DWEBP_BUILD_WEBPINFO=OFF -DWEBP_BUILD_WEBPMUX=OFF -DWEBP_BUILD_EXTRAS=OFF -DWEBP_BUILD_TESTS=OFF && CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --build /tmp/webp_rebuild --target sharpyuv webp webpdemux libwebpmux && mkdir -p build_asan/src/webp && cp -f /tmp/webp_rebuild/libwebpmux.a /tmp/webp_rebuild/libwebpdemux.a /tmp/webp_rebuild/libwebp.a /tmp/webp_rebuild/libsharpyuv.a build_asan/ && cp -f /tmp/webp_rebuild/src/webp/config.h build_asan/src/webp/config.h && rm -rf /tmp/webp_rebuild"
+  }
+}
